@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FoundationDesigner.Core.Models;
+
+namespace FoundationDesigner.Core.Calculations
+{
+    public class FootingSizer
+    {
+        private readonly BearingPressureCalculator _bearingPressureCalculator;
+
+        public FootingSizer()
+        {
+            _bearingPressureCalculator = new BearingPressureCalculator();
+        }
+
+        public Footing SizeFooting(List<Reaction> serviceReactions, Footing baseFootingParams, bool forceSquare = false)
+        {
+            var maxAxialReaction = serviceReactions.OrderByDescending(r => Math.Abs(r.Fz)).FirstOrDefault();
+            if (maxAxialReaction == null) throw new ArgumentException("No service reactions provided.");
+
+            // 1. Initial Area Guess (assuming 10% extra for self weight)
+            double requiredArea = Math.Abs(maxAxialReaction.Fz) * 1.1 / baseFootingParams.NetAllowableBearingCapacity;
+            
+            double lengthX, widthY;
+            if (forceSquare)
+            {
+                lengthX = widthY = Math.Ceiling(Math.Sqrt(requiredArea) / 0.1) * 0.1; // Round up to nearest 100mm
+            }
+            else
+            {
+                // Try to maintain column aspect ratio
+                double colRatio = baseFootingParams.ColumnLengthX / (baseFootingParams.ColumnWidthY == 0 ? 0.3 : baseFootingParams.ColumnWidthY);
+                if (colRatio <= 0 || double.IsInfinity(colRatio)) colRatio = 1.0;
+
+                widthY = Math.Sqrt(requiredArea / colRatio);
+                lengthX = widthY * colRatio;
+
+                widthY = Math.Ceiling(widthY / 0.1) * 0.1;
+                lengthX = Math.Ceiling(lengthX / 0.1) * 0.1;
+            }
+
+            baseFootingParams.LengthX = lengthX;
+            baseFootingParams.WidthY = widthY;
+            baseFootingParams.Thickness = 0.3; // Minimum starting thickness
+
+            // 2. Iterate to satisfy bearing pressure for ALL service combinations
+            bool allSafe = false;
+            int maxIterations = 50;
+            int iter = 0;
+
+            while (!allSafe && iter < maxIterations)
+            {
+                allSafe = true;
+                foreach (var reaction in serviceReactions)
+                {
+                    var result = _bearingPressureCalculator.Calculate(reaction, baseFootingParams);
+                    if (!result.IsSafe || result.HasTension)
+                    {
+                        allSafe = false;
+                        
+                        // Increase dimensions depending on which moment is causing failure, or both
+                        if (result.HasTension)
+                        {
+                            // If tension, we need more area or more self weight. Typically increase dimensions.
+                            if (Math.Abs(reaction.Mx) > Math.Abs(reaction.My))
+                                baseFootingParams.WidthY += 0.1;
+                            else
+                                baseFootingParams.LengthX += 0.1;
+                        }
+                        else
+                        {
+                            // Just exceeding bearing capacity
+                            baseFootingParams.LengthX += 0.1;
+                            baseFootingParams.WidthY += 0.1;
+                        }
+
+                        if (forceSquare)
+                        {
+                            double maxDim = Math.Max(baseFootingParams.LengthX, baseFootingParams.WidthY);
+                            baseFootingParams.LengthX = baseFootingParams.WidthY = maxDim;
+                        }
+                        
+                        break; // Re-evaluate all combinations with new size
+                    }
+                }
+                iter++;
+            }
+
+            return baseFootingParams;
+        }
+    }
+}
