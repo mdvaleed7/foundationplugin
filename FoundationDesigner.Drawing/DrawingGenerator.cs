@@ -1,5 +1,6 @@
 using System.IO;
 using FoundationDesigner.Core.Models;
+using FoundationDesigner.Core.Selection;
 using netDxf;
 using netDxf.Entities;
 using netDxf.Tables;

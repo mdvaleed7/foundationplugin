@@ -6,7 +6,7 @@ namespace FoundationDesigner.UI.ViewModels
     public partial class MainViewModel : ObservableObject
     {
         [ObservableProperty]
-        private string _windowTitle = "ETABS Foundation Designer - RCDC Style";
+        private string _windowTitle = "ETABS Foundation Designer | Demo data only | Not for design";
 
         [ObservableProperty]
         private ObservableCollection<object> _tabs;
@@ -19,7 +19,7 @@ namespace FoundationDesigner.UI.ViewModels
             Tabs = new ObservableCollection<object>
             {
                 new { Header = "Project", Content = "Project Information" },
-                new { Header = "ETABS Import", Content = "Connect to ETABS and Import Data" },
+                new { Header = "ETABS Import", Content = "Demo only: no live ETABS connection or imported reactions." },
                 new { Header = "Loads", Content = "Load Combinations & Reactions" },
                 new { Header = "Geometry", Content = "Footing Geometry & Sizing" },
                 new { Header = "Soil", Content = "Soil Parameters & Bearing Pressure" },
