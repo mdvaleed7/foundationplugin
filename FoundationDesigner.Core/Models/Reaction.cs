@@ -4,7 +4,10 @@ namespace FoundationDesigner.Core.Models
     {
         public string Node { get; set; }
         public string LoadCombination { get; set; }
-        public double Fz { get; set; } // Axial Load (kN)
+        // Action on the footing, kN: positive compression, negative uplift.
+        // Importers must normalize the source convention before constructing this vector.
+        public double Fz { get; set; }
+        public bool IsCompressive => double.IsFinite(Fz) && Fz > 0;
         public double Fx { get; set; } // Shear X (kN)
         public double Fy { get; set; } // Shear Y (kN)
         public double Mx { get; set; } // Moment X (kN-m)

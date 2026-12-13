@@ -7,13 +7,21 @@ namespace FoundationDesigner.Core.Calculations
     {
         public BearingPressureResult Calculate(Reaction reaction, Footing footing)
         {
+            if (!double.IsFinite(reaction.Fz) ||
+                !double.IsFinite(footing.LengthX) || footing.LengthX <= 0 ||
+                !double.IsFinite(footing.WidthY) || footing.WidthY <= 0 ||
+                !double.IsFinite(footing.DepthOfFoundation) || footing.DepthOfFoundation < 0 ||
+                !double.IsFinite(footing.ConcreteDensity) || footing.ConcreteDensity < 0 ||
+                !double.IsFinite(footing.SoilDensity) || footing.SoilDensity < 0)
+                throw new ArgumentException("Invalid axial force, footing geometry or density.");
+
             // Self weight of footing and backfill
             double area = footing.LengthX * footing.WidthY;
             
             // Assuming average density of concrete and soil above footing
             double selfWeight = area * footing.DepthOfFoundation * ((footing.ConcreteDensity + footing.SoilDensity) / 2.0);
             
-            double totalAxialLoad = Math.Abs(reaction.Fz) + selfWeight;
+            double totalAxialLoad = reaction.Fz + selfWeight;
 
             // P/A
             double directPressure = totalAxialLoad / area;
@@ -35,7 +43,7 @@ namespace FoundationDesigner.Core.Calculations
             double minPressure = directPressure - bendingPressureX - bendingPressureY;
 
             bool hasTension = minPressure < 0;
-            bool hasUplift = totalAxialLoad < 0; // Rare, but possible if Fz is uplift and > self weight
+            bool hasUplift = totalAxialLoad < 0;
 
             return new BearingPressureResult
             {
@@ -47,7 +55,10 @@ namespace FoundationDesigner.Core.Calculations
                 AveragePressure = directPressure, // simplifies average
                 HasTension = hasTension,
                 HasUplift = hasUplift,
-                IsSafe = maxPressure <= footing.NetAllowableBearingCapacity && !hasTension && !hasUplift
+                // Estimated backfill alone cannot qualify an upward action for automatic design.
+                IsSafe = reaction.IsCompressive && !hasTension && !hasUplift &&
+                         double.IsFinite(footing.NetAllowableBearingCapacity) &&
+                         maxPressure <= footing.NetAllowableBearingCapacity
             };
         }
     }

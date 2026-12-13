@@ -21,7 +21,8 @@ namespace FoundationDesigner.Core.Clustering
             {
                 var maxFz = col.Reactions
                     .Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service)
-                    .Max(r => (double?)Math.Abs(r.Fz)) ?? 0;
+                    .Where(r => r.IsCompressive)
+                    .Max(r => (double?)r.Fz) ?? 0;
 
                 // Required area approx with 10% self weight
                 double requiredArea = maxFz * 1.1 / sbc;

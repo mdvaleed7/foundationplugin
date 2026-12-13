@@ -14,6 +14,9 @@ namespace FoundationDesigner.Core.Optimization
 
         public Footing Optimize(List<Reaction> allReactions, Footing baseFooting, double concreteUnitCost, double steelUnitCost)
         {
+            if (allReactions.Any(r => !r.IsCompressive))
+                throw new ArgumentException("Automatic design requires compressive reactions.");
+
             // 1. Separate Service and Ultimate
             var serviceReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service).ToList();
             var ultimateReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Ultimate).ToList();
@@ -22,7 +25,7 @@ namespace FoundationDesigner.Core.Optimization
             var initialFooting = _sizer.SizeFooting(serviceReactions, baseFooting, forceSquare: false);
 
             double bestCost = double.MaxValue;
-            Footing bestFooting = null;
+            Footing? bestFooting = null;
 
             // Search space:
             // Length/Width increments of 100mm from initial up to +1.0m
@@ -75,7 +78,7 @@ namespace FoundationDesigner.Core.Optimization
                 }
             }
 
-            return bestFooting ?? initialFooting;
+            return bestFooting ?? throw new InvalidOperationException("No candidate passed the footing checks.");
         }
 
         private bool IsSafe(Footing footing, List<Reaction> serviceReactions, List<Reaction> ultimateReactions, out double requiredAstX, out double requiredAstY)
@@ -97,10 +100,11 @@ namespace FoundationDesigner.Core.Optimization
             {
                 // We use simplified uniform pressure for structural checks conservatively using max pressure
                 var bp = _bearingPressureCalc.Calculate(u, footing);
+                if (bp.HasTension || bp.HasUplift) return false;
                 double factoredPressure = bp.MaxPressure;
 
                 // Check Punching
-                if (!_designCalc.CheckPunchingShear(Math.Abs(u.Fz), factoredPressure, footing.ColumnLengthX, footing.ColumnWidthY, effectiveDepth, footing.ConcreteGrade))
+                if (!_designCalc.CheckPunchingShear(u.Fz, factoredPressure, footing.ColumnLengthX, footing.ColumnWidthY, effectiveDepth, footing.ConcreteGrade))
                     return false;
 
                 // Check One Way Shear (X dir)

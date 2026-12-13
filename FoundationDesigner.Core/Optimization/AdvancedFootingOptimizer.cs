@@ -17,7 +17,9 @@ namespace FoundationDesigner.Core.Optimization
 
             foreach (var c in columns)
             {
-                var maxFz = c.Reactions.Max(r => Math.Abs(r.Fz));
+                if (c.Reactions.Any(r => !r.IsCompressive))
+                    throw new ArgumentException("Combined sizing requires compressive reactions.");
+                var maxFz = c.Reactions.Max(r => r.Fz);
                 totalAxial += maxFz;
                 sumP_X += maxFz * c.X;
                 sumP_Y += maxFz * c.Y;

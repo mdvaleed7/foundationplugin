@@ -16,11 +16,14 @@ namespace FoundationDesigner.Core.Calculations
 
         public Footing SizeFooting(List<Reaction> serviceReactions, Footing baseFootingParams, bool forceSquare = false)
         {
-            var maxAxialReaction = serviceReactions.OrderByDescending(r => Math.Abs(r.Fz)).FirstOrDefault();
-            if (maxAxialReaction == null) throw new ArgumentException("No service reactions provided.");
+            if (serviceReactions.Count == 0 || serviceReactions.Any(r => !r.IsCompressive))
+                throw new ArgumentException("Sizing requires compressive service reactions.");
+            if (!double.IsFinite(baseFootingParams.NetAllowableBearingCapacity) ||
+                baseFootingParams.NetAllowableBearingCapacity <= 0)
+                throw new ArgumentException("A positive finite bearing capacity is required.");
 
             // 1. Initial Area Guess (assuming 10% extra for self weight)
-            double requiredArea = Math.Abs(maxAxialReaction.Fz) * 1.1 / baseFootingParams.NetAllowableBearingCapacity;
+            double requiredArea = serviceReactions.Max(r => r.Fz) * 1.1 / baseFootingParams.NetAllowableBearingCapacity;
             
             double lengthX, widthY;
             if (forceSquare)
@@ -87,6 +90,7 @@ namespace FoundationDesigner.Core.Calculations
                 iter++;
             }
 
+            if (!allSafe) throw new InvalidOperationException("No verified bearing size within the iteration limit.");
             return baseFootingParams;
         }
     }

@@ -30,6 +30,10 @@ namespace FoundationDesigner.Core.Selection
             if (cluster == null || !cluster.Any())
                 return new FoundationDecision { SelectedType = FoundationType.Unknown, Justification = "Empty cluster." };
 
+            if (cluster.Any(c => c.Reactions.Count == 0 || c.Reactions.Any(r => !r.IsCompressive)))
+                return new FoundationDecision { SelectedType = FoundationType.Unknown, Columns = cluster,
+                    Justification = "Missing or non-compressive reactions require manual review." };
+
             if (cluster.Count == 1)
             {
                 return new FoundationDecision
@@ -61,8 +65,8 @@ namespace FoundationDesigner.Core.Selection
                 else
                 {
                     // Check if loads are highly asymmetric to decide Rectangular vs Trapezoidal
-                    double p1 = c1.Reactions.Max(r => Math.Abs(r.Fz));
-                    double p2 = c2.Reactions.Max(r => Math.Abs(r.Fz));
+                    double p1 = c1.Reactions.Max(r => r.Fz);
+                    double p2 = c2.Reactions.Max(r => r.Fz);
                     double ratio = Math.Max(p1, p2) / (Math.Min(p1, p2) + 0.001);
 
                     if (ratio > 1.5)
