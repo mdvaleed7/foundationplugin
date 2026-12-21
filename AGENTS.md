@@ -9,7 +9,7 @@ Read [`PROJECT_CONTEXT.md`](docs/engineering/PROJECT_CONTEXT.md), [`ENGINEERING_
   - `FoundationDesigner.ETABS` (`net8.0`) — Reaction import adapter (currently offline demo provider; `IsDemoData == true`).
   - `FoundationDesigner.Drawing` (`net8.0`) — AutoCAD DXF plan generator (`netDxf`).
   - `FoundationDesigner.Reporting` (`net8.0`) — Transparent QuestPDF calculation report generator.
-  - `FoundationDesigner.UI` (`net8.0-windows`) — WPF MVVM desktop workspace (`CommunityToolkit.Mvvm`).
+  - `FoundationDesigner.UI` (`net8.0-windows`) — **WPF-UI (`lepoco/wpfui` 4.3.0) Fluent Design** MVVM desktop workspace (`CommunityToolkit.Mvvm`, Light/Dark theme, `FluentWindow`).
   - `FoundationDesigner.Tests` (`net8.0`) — xUnit verification suite covering Core, ETABS mock, Drawing readback, and Reporting PDF output.
 
 ## 2. Governing Design Codes, Sign Conventions & Units

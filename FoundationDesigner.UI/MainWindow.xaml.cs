@@ -6,10 +6,15 @@ using System.Windows.Shapes;
 using FoundationDesigner.Core.Calculations;
 using FoundationDesigner.UI.ViewModels;
 using Microsoft.Win32;
+using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace FoundationDesigner.UI;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
     public MainWindow()
     {
@@ -22,6 +27,12 @@ public partial class MainWindow : Window
             }
             RenderEngineeringGraphics();
         };
+    }
+
+    private void OnThemeToggleChanged(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ApplicationThemeManager.Apply(ThemeToggle.IsChecked == true ? ApplicationTheme.Dark : ApplicationTheme.Light);
     }
 
     private void OnCanvasSizeChanged(object sender, SizeChangedEventArgs e)
