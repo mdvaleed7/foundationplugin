@@ -1,0 +1,26 @@
+name: FoundationDesigner CI
+
+on:
+  push:
+    branches: ["main", "codex/*", "audit/*"]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore FoundationDesigner.sln
+
+      - name: Build solution (Release)
+        run: dotnet build FoundationDesigner.sln -c Release --no-restore
+
+      - name: Run xUnit tests
+        run: dotnet test FoundationDesigner.Tests/FoundationDesigner.Tests.csproj -c Release --no-build --verbosity normal
