@@ -19,7 +19,8 @@ namespace FoundationDesigner.Core.Models
         public double ClearCover { get; set; } // meters
         
         // Soil Properties
-        public double NetAllowableBearingCapacity { get; set; } // kN/m2
+        public double GrossAllowableBearingCapacity { get; set; } // kPa; net capacities are not supported.
+        public bool IsGrossBearingCapacityConfirmed { get; set; }
         public double SoilDensity { get; set; } // kN/m3
         public double ConcreteDensity { get; set; } = 25.0; // kN/m3
         public double DepthOfFoundation { get; set; } // meters

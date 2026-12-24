@@ -42,15 +42,15 @@ namespace FoundationDesigner.Tests
                 ConcreteGrade = 25,
                 SteelGrade = 500,
                 ClearCover = 0.05,
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 ConcreteDensity = 25,
                 DepthOfFoundation = 1.5
             };
             var reactions = new List<Reaction>
             {
-                new() { LoadCombination = "DL+LL", Fz = 850, Fx = 10, Fy = 5, Mx = 25, My = 30 },
-                new() { LoadCombination = "1.5(DL+LL)", Fz = 1275, Fx = 15, Fy = 7.5, Mx = 37.5, My = 45 }
+                new() { LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 850, Fx = 10, Fy = 5, Mx = 25, My = 30 },
+                new() { LoadCombination = "1.5(DL+LL)", CombinationType = LoadCombinationType.Ultimate, Fz = 1275, Fx = 15, Fy = 7.5, Mx = 37.5, My = 45 }
             };
 
             var eval = new FootingDesignEvaluator().Evaluate(footing, reactions, "UnitTest");
@@ -77,13 +77,13 @@ namespace FoundationDesigner.Tests
                 ConcreteGrade = 25,
                 SteelGrade = 500,
                 ClearCover = 0.05,
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 DepthOfFoundation = 1.2
             };
             var reactions = new List<Reaction>
             {
-                new() { LoadCombination = "DL+LL", Fz = 600 }
+                new() { LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 600 }
             };
 
             var eval = new FootingDesignEvaluator().Evaluate(footing, reactions, "UnitTest");
@@ -129,16 +129,16 @@ namespace FoundationDesigner.Tests
             var c1 = new Column
             {
                 Node = "C1", X = 0.0, Y = 0.0, LengthX = 0.4, WidthY = 0.4,
-                Reactions = new List<Reaction> { new() { LoadCombination = "DL+LL", Fz = 700 } }
+                Reactions = new List<Reaction> { new() { LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 700 } }
             };
             var c2 = new Column
             {
                 Node = "C2", X = 2.6, Y = 0.0, LengthX = 0.4, WidthY = 0.4,
-                Reactions = new List<Reaction> { new() { LoadCombination = "DL+LL", Fz = 700 } }
+                Reactions = new List<Reaction> { new() { LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 700 } }
             };
             var template = new Footing
             {
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 ConcreteDensity = 25,
                 DepthOfFoundation = 1.5
@@ -163,7 +163,7 @@ namespace FoundationDesigner.Tests
                 ConcreteGrade = 25,
                 SteelGrade = 500,
                 ClearCover = 0.05,
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 DepthOfFoundation = 1.5
             };
@@ -212,14 +212,14 @@ namespace FoundationDesigner.Tests
                 ConcreteGrade = 25,
                 SteelGrade = 500,
                 ClearCover = 0.05,
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 DepthOfFoundation = 1.5
             };
             var reactions = new List<Reaction>
             {
-                new() { LoadCombination = "DL+LL", Fz = 800, Mx = 20, My = 20 },
-                new() { LoadCombination = "1.5(DL+LL)", Fz = 1200, Mx = 30, My = 30 }
+                new() { LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 800, Mx = 20, My = 20 },
+                new() { LoadCombination = "1.5(DL+LL)", CombinationType = LoadCombinationType.Ultimate, Fz = 1200, Mx = 30, My = 30 }
             };
             var eval = new FootingDesignEvaluator().Evaluate(footing, reactions, "UnitTest");
             var decision = new FoundationDecision { SelectedType = FoundationType.Isolated, Justification = "Single isolated column." };

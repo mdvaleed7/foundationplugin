@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "mode": "full_contact",
+  "lengthM": 6,
+  "widthM": 4,
+  "thicknessM": 0.2,
+  "elasticModulusKpa": 25000000,
+  "poisson": 0,
+  "verticalSpringKnPerM3": 20000,
+  "loads": [
+    {
+      "xMinM": -3,
+      "xMaxM": 0,
+      "yMinM": -2,
+      "yMaxM": 2,
+      "pressureKpa": 40
+    },
+    {
+      "xMinM": 0,
+      "xMaxM": 3,
+      "yMinM": -2,
+      "yMaxM": 2,
+      "pressureKpa": 50
+    }
+  ]
+}

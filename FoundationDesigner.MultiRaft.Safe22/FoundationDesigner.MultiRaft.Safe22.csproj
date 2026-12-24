@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><PlatformTarget>x64</PlatformTarget><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><SafeApiPath Condition="'$(SafeApiPath)'==''">C:\Program Files\Computers and Structures\SAFE 22\SAFEv1.dll</SafeApiPath></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../FoundationDesigner.ETABS/FoundationDesigner.ETABS.csproj"/><Reference Include="SAFEv1" HintPath="$(SafeApiPath)" Private="false"/></ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "mode": "compression_only",
+  "lengthM": 6,
+  "widthM": 4,
+  "thicknessM": 0.2,
+  "elasticModulusKpa": 25000000,
+  "poisson": 0.2,
+  "verticalSpringKnPerM3": 20000,
+  "loads": [
+    {
+      "xMinM": 0,
+      "xMaxM": 3,
+      "yMinM": -2,
+      "yMaxM": 2,
+      "pressureKpa": 10,
+      "gradientXKpaPerM": 6.666666666666667
+    }
+  ]
+}

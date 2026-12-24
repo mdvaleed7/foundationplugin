@@ -92,8 +92,8 @@ namespace FoundationDesigner.Tests
             var optimizer = new FootingOptimizer();
             var reactions = new List<Reaction>
             {
-                new() { Node = "C1", LoadCombination = "DL+LL", Fz = 1200, Mx = 40, My = 30 },
-                new() { Node = "C1", LoadCombination = "1.5(DL+LL)", Fz = 1800, Mx = 60, My = 45 }
+                new() { Node = "C1", LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 1200, Mx = 40, My = 30 },
+                new() { Node = "C1", LoadCombination = "1.5(DL+LL)", CombinationType = LoadCombinationType.Ultimate, Fz = 1800, Mx = 60, My = 45 }
             };
             var baseFooting = new Footing
             {
@@ -103,7 +103,7 @@ namespace FoundationDesigner.Tests
                 ConcreteGrade = 25,
                 SteelGrade = 500,
                 ClearCover = 0.05,
-                NetAllowableBearingCapacity = 200,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 200,
                 SoilDensity = 18,
                 ConcreteDensity = 25,
                 DepthOfFoundation = 1.5
@@ -122,14 +122,14 @@ namespace FoundationDesigner.Tests
             // Sizer must widen WidthY (which increases Zx = Lx * Wy^2 / 6) rather than growing LengthX blindly.
             var reactions = new List<Reaction>
             {
-                new() { Node = "C1", LoadCombination = "DL+WL", Fz = 400, Fy = 100 }
+                new() { Node = "C1", LoadCombination = "DL+WL", CombinationType = LoadCombinationType.Service, Fz = 400, Fy = 100 }
             };
             var baseFooting = new Footing
             {
                 Id = "F2",
                 ColumnLengthX = 0.4,
                 ColumnWidthY = 0.4,
-                NetAllowableBearingCapacity = 250,
+                IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 250,
                 SoilDensity = 18,
                 ConcreteDensity = 25,
                 DepthOfFoundation = 2.0

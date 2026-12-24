@@ -157,7 +157,7 @@ public partial class MainWindow : FluentWindow
 
         double baseLineY = ch * 0.44;
         double maxGraphH = ch * 0.36;
-        double maxScaleP = Math.Max(Math.Max(eval.GoverningServiceMaxPressureKpa, f.NetAllowableBearingCapacity) * 1.15, 50.0);
+        double maxScaleP = Math.Max(Math.Max(eval.GoverningServiceMaxPressureKpa, f.GrossAllowableBearingCapacity) * 1.15, 50.0);
 
         // Footing section bar above bearing diagram
         double secH = Math.Clamp(f.Thickness * 45.0, 14, 34);
@@ -178,7 +178,7 @@ public partial class MainWindow : FluentWindow
         double pMax = eval.GoverningServiceMaxPressureKpa;
         double yLeft = baseLineY + (Math.Max(0, pMin) / maxScaleP) * maxGraphH;
         double yRight = baseLineY + (Math.Max(0, pMax) / maxScaleP) * maxGraphH;
-        bool safe = pMax <= f.NetAllowableBearingCapacity && pMin >= 0;
+        bool safe = f.IsGrossBearingCapacityConfirmed && pMax <= f.GrossAllowableBearingCapacity && pMin >= 0;
 
         var pressurePoly = new Polygon
         {
@@ -196,7 +196,7 @@ public partial class MainWindow : FluentWindow
         EngineeringCanvas.Children.Add(pressurePoly);
 
         // SBC limit dashed horizontal line
-        double ySbc = baseLineY + (f.NetAllowableBearingCapacity / maxScaleP) * maxGraphH;
+        double ySbc = baseLineY + (f.GrossAllowableBearingCapacity / maxScaleP) * maxGraphH;
         var sbcLine = new Line
         {
             X1 = rightX,
@@ -211,7 +211,7 @@ public partial class MainWindow : FluentWindow
 
         AddLabel($"p_min = {pMin:F1} kPa", rightX, yLeft + 4, 10.5, FontWeights.SemiBold, pMin < 0 ? Brushes.Crimson : Brushes.Black);
         AddLabel($"p_max = {pMax:F1} kPa", rightX + rightW - 105, yRight + 4, 10.5, FontWeights.SemiBold, safe ? Brushes.DarkGreen : Brushes.Crimson);
-        AddLabel($"SBC Limit = {f.NetAllowableBearingCapacity:F1} kPa", rightX + 4, ySbc - 16, 10, FontWeights.SemiBold, Brushes.DarkRed);
+        AddLabel($"SBC Limit = {f.GrossAllowableBearingCapacity:F1} kPa", rightX + 4, ySbc - 16, 10, FontWeights.SemiBold, Brushes.DarkRed);
     }
 
     private void AddLabel(string text, double x, double y, double size, FontWeight weight, Brush brush)

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EtabsApiPath Condition="'$(EtabsApiPath)' == ''">C:\Program Files\Computers and Structures\ETABS 24\ETABSv1.dll</EtabsApiPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FoundationDesigner.ETABS\FoundationDesigner.ETABS.csproj" />
+    <Reference Include="ETABSv1" HintPath="$(EtabsApiPath)" Private="false" />
+  </ItemGroup>
+  <Target Name="RequireVendorApi" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(EtabsApiPath)')">
+    <Error Text="This optional adapter requires the local ETABS 24 vendor DLL. Set EtabsApiPath. It is not part of the offline solution." />
+  </Target>
+</Project>

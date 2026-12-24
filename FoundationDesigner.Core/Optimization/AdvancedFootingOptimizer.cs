@@ -12,7 +12,7 @@ namespace FoundationDesigner.Core.Optimization
         {
             if (columns == null || columns.Count < 2)
                 throw new ArgumentException("Combined footing sizing requires at least two columns.");
-            if (!double.IsFinite(baseFooting.NetAllowableBearingCapacity) || baseFooting.NetAllowableBearingCapacity <= 0)
+            if (!baseFooting.IsGrossBearingCapacityConfirmed || !double.IsFinite(baseFooting.GrossAllowableBearingCapacity) || baseFooting.GrossAllowableBearingCapacity <= 0)
                 throw new ArgumentException("A positive finite bearing capacity is required.");
 
             // Calculate Resultant center of gravity for all columns (compressive service loads)
@@ -22,9 +22,10 @@ namespace FoundationDesigner.Core.Optimization
 
             foreach (var c in columns)
             {
-                if (c.Reactions.Count == 0 || c.Reactions.Any(r => !r.IsCompressive))
+                var service = c.Reactions.Where(r => r.CombinationType == LoadCombinationType.Service).ToList();
+                if (service.Count == 0 || c.Reactions.Any(r => !r.HasExplicitCombinationType || !r.IsCompressive))
                     throw new ArgumentException("Combined sizing requires compressive reactions.");
-                var maxFz = c.Reactions.Max(r => r.Fz);
+                var maxFz = service.Max(r => r.Fz);
                 totalAxial += maxFz;
                 sumP_X += maxFz * c.X;
                 sumP_Y += maxFz * c.Y;
@@ -45,7 +46,7 @@ namespace FoundationDesigner.Core.Optimization
 
             // Self-weight overburden reduces available net bearing capacity
             double overburden = baseFooting.DepthOfFoundation * ((baseFooting.ConcreteDensity + baseFooting.SoilDensity) / 2.0);
-            double effectiveSbc = baseFooting.NetAllowableBearingCapacity - overburden;
+            double effectiveSbc = baseFooting.GrossAllowableBearingCapacity - overburden;
             if (effectiveSbc <= 0)
                 throw new InvalidOperationException("Overburden pressure alone exceeds allowable bearing capacity.");
 

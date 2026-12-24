@@ -119,8 +119,15 @@ namespace FoundationDesigner.Core.Calculations
                 "Overburden weight uses average density approximation ((gamma_c + gamma_s)/2) * Df."
             };
 
-            if (footing.LengthX <= 0 || footing.WidthY <= 0 || footing.Thickness <= 0 ||
-                footing.ConcreteGrade <= 0 || footing.SteelGrade <= 0 || footing.NetAllowableBearingCapacity <= 0)
+            static bool Positive(double value) => double.IsFinite(value) && value > 0;
+            static bool Nonnegative(double value) => double.IsFinite(value) && value >= 0;
+            if (!Positive(footing.LengthX) || !Positive(footing.WidthY) || !Positive(footing.Thickness) ||
+                !Positive(footing.ColumnLengthX) || !Positive(footing.ColumnWidthY) ||
+                footing.ColumnLengthX >= footing.LengthX || footing.ColumnWidthY >= footing.WidthY ||
+                !Positive(footing.ConcreteGrade) || !Positive(footing.SteelGrade) ||
+                !Positive(footing.GrossAllowableBearingCapacity) || !Nonnegative(footing.ClearCover) ||
+                !Nonnegative(footing.DepthOfFoundation) || !Nonnegative(footing.SoilDensity) ||
+                !Positive(footing.ConcreteDensity))
             {
                 return new FootingEvaluationResult
                 {
@@ -128,7 +135,22 @@ namespace FoundationDesigner.Core.Calculations
                     DataOrigin = dataOrigin,
                     OverallOutcome = CheckOutcome.Fail,
                     GoverningCheck = "Invalid geometry/material inputs",
-                    Warnings = new List<string> { "Footing dimensions, material grades, and SBC must all be strictly positive." },
+                    Warnings = new List<string> { "Check finite geometry, positive footing projections, material grades, cover, densities and gross SBC." },
+                    Limitations = limitations
+                };
+            }
+
+            if (!footing.IsGrossBearingCapacityConfirmed || allReactions.Any(r => !r.HasExplicitCombinationType || !r.IsFiniteVector))
+            {
+                return new FootingEvaluationResult
+                {
+                    Footing = footing, DataOrigin = dataOrigin,
+                    OverallOutcome = CheckOutcome.NotChecked,
+                    GoverningCheck = "Unconfirmed design inputs",
+                    Warnings = new List<string>
+                    {
+                        "Confirm a gross allowable bearing pressure and assign every reaction Service or Ultimate explicitly. Net pressure is not supported; all reaction components must be finite."
+                    },
                     Limitations = limitations
                 };
             }
@@ -136,8 +158,8 @@ namespace FoundationDesigner.Core.Calculations
             if (footing.Thickness < 0.15)
                 warnings.Add($"Footing thickness {footing.Thickness * 1000:F0} mm is below IS 456 Cl. 34.1.2 minimum edge thickness (150 mm).");
 
-            var serviceReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service).ToList();
-            var ultimateReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Ultimate).ToList();
+            var serviceReactions = allReactions.Where(r => r.CombinationType == LoadCombinationType.Service).ToList();
+            var ultimateReactions = allReactions.Where(r => r.CombinationType == LoadCombinationType.Ultimate).ToList();
 
             if (allReactions.Any(r => !r.IsCompressive))
             {
@@ -160,7 +182,7 @@ namespace FoundationDesigner.Core.Calculations
                     Clause = "IS 1904:1986",
                     LoadCase = "None",
                     DemandDisplay = "—",
-                    CapacityDisplay = $"{footing.NetAllowableBearingCapacity:F1} kPa",
+                    CapacityDisplay = $"{footing.GrossAllowableBearingCapacity:F1} kPa",
                     Utilization = 0,
                     Outcome = CheckOutcome.NotChecked,
                     Notes = "No service load combinations supplied."
@@ -183,7 +205,7 @@ namespace FoundationDesigner.Core.Calculations
                     if (bp.HasUplift || !s.IsCompressive) anyUplift = true;
                 }
 
-                double sbcUtil = maxSvcP / footing.NetAllowableBearingCapacity;
+                double sbcUtil = maxSvcP / footing.GrossAllowableBearingCapacity;
                 bool sbcPass = !anyUplift && !anyTension && sbcUtil <= 1.0;
                 checks.Add(new EngineeringCheckItem
                 {
@@ -191,7 +213,7 @@ namespace FoundationDesigner.Core.Calculations
                     Clause = "IS 1904:1986",
                     LoadCase = govSvcCase,
                     DemandDisplay = $"{maxSvcP:F1} kPa",
-                    CapacityDisplay = $"{footing.NetAllowableBearingCapacity:F1} kPa",
+                    CapacityDisplay = $"{footing.GrossAllowableBearingCapacity:F1} kPa",
                     Utilization = Math.Max(0, sbcUtil),
                     Outcome = sbcPass ? CheckOutcome.Pass : CheckOutcome.Fail,
                     Notes = anyUplift ? "Net uplift/upward action present." : anyTension ? $"Edge tension (p_min = {minSvcP:F1} kPa < 0)." : $"Full contact (p_min = {minSvcP:F1} kPa)."

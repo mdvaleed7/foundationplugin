@@ -16,7 +16,7 @@ public class BearingPressureTests
     {
         // 6 m2, 0.5 m each of concrete and soil: 75 + 45 = 120 kN.
         var footing = new Footing { LengthX = 3, WidthY = 2, DepthOfFoundation = 1,
-            SoilDensity = 15, ConcreteDensity = 25, NetAllowableBearingCapacity = 100 };
+            SoilDensity = 15, ConcreteDensity = 25, IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 100 };
         var result = new BearingPressureCalculator().Calculate(new Reaction { Fz = fz }, footing);
         Assert.Equal(pressure, result.MinPressure, 8);
         Assert.Equal(pressure, result.MaxPressure, 8);
@@ -28,8 +28,8 @@ public class BearingPressureTests
     [Fact]
     public void UpliftCannotBeSizedAsCompression()
     {
-        var reactions = new List<Reaction> { new() { Fz = 600 }, new() { Fz = -100 } };
-        var footing = new Footing { NetAllowableBearingCapacity = 150 };
+        var reactions = new List<Reaction> { new() { Fz = 600, CombinationType = LoadCombinationType.Service }, new() { Fz = -100, CombinationType = LoadCombinationType.Service } };
+        var footing = new Footing { IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 150 };
         Assert.Throws<ArgumentException>(() => new FootingSizer().SizeFooting(reactions, footing));
         Assert.Throws<ArgumentException>(() => new FootingOptimizer().Optimize(reactions, footing, 1, 1));
         var columns = new List<Column> { new() { Reactions = reactions } };
@@ -41,8 +41,8 @@ public class BearingPressureTests
     public void FailedSearchDoesNotReturnUncheckedDimensions()
     {
         // Estimated overburden alone is 20 kPa, greater than the 15 kPa input.
-        var footing = new Footing { DepthOfFoundation = 1, SoilDensity = 15, NetAllowableBearingCapacity = 15 };
-        var reactions = new List<Reaction> { new() { Fz = 600 } };
+        var footing = new Footing { DepthOfFoundation = 1, SoilDensity = 15, IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 15 };
+        var reactions = new List<Reaction> { new() { Fz = 600, CombinationType = LoadCombinationType.Service } };
         Assert.Throws<InvalidOperationException>(() => new FootingSizer().SizeFooting(reactions, footing));
     }
 
@@ -50,7 +50,7 @@ public class BearingPressureTests
     public void CompressiveResultantWithEdgeTensionRequiresReview()
     {
         // 600 / 6 = 100 kPa; Mx = 240 kN m over Zx = 2 m3 gives +/-120 kPa.
-        var footing = new Footing { LengthX = 3, WidthY = 2, NetAllowableBearingCapacity = 300 };
+        var footing = new Footing { LengthX = 3, WidthY = 2, IsGrossBearingCapacityConfirmed = true, GrossAllowableBearingCapacity = 300 };
         var result = new BearingPressureCalculator().Calculate(new Reaction { Fz = 600, Mx = 240 }, footing);
         Assert.Equal(-20, result.MinPressure, 8);
         Assert.Equal(220, result.MaxPressure, 8);

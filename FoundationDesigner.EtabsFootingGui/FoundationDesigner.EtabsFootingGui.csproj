@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FoundationDesigner.ETABS24\FoundationDesigner.ETABS24.csproj" />
+    <ProjectReference Include="..\FoundationDesigner.ETABS\FoundationDesigner.ETABS.csproj" />
+    <ProjectReference Include="..\FoundationDesigner.Core\FoundationDesigner.Core.csproj" />
+  </ItemGroup>
+</Project>

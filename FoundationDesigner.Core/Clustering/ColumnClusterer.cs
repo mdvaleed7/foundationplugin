@@ -19,8 +19,11 @@ namespace FoundationDesigner.Core.Clustering
             var columnPolygons = new Dictionary<Column, Polygon>();
             foreach (var col in columns)
             {
+                if (col.Reactions.Any(r => !r.HasExplicitCombinationType) ||
+                    !col.Reactions.Any(r => r.CombinationType == LoadCombinationType.Service && r.IsCompressive))
+                    throw new ArgumentException("Clustering requires explicitly typed reactions and a compressive service case for each column.");
                 var maxFz = col.Reactions
-                    .Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service)
+                    .Where(r => r.CombinationType == LoadCombinationType.Service)
                     .Where(r => r.IsCompressive)
                     .Max(r => (double?)r.Fz) ?? 0;
 

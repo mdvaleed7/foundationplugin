@@ -7,13 +7,13 @@ namespace FoundationDesigner.Core.Calculations
     {
         public BearingPressureResult Calculate(Reaction reaction, Footing footing)
         {
-            if (!double.IsFinite(reaction.Fz) ||
+            if (!reaction.IsFiniteVector ||
                 !double.IsFinite(footing.LengthX) || footing.LengthX <= 0 ||
                 !double.IsFinite(footing.WidthY) || footing.WidthY <= 0 ||
                 !double.IsFinite(footing.DepthOfFoundation) || footing.DepthOfFoundation < 0 ||
                 !double.IsFinite(footing.ConcreteDensity) || footing.ConcreteDensity < 0 ||
                 !double.IsFinite(footing.SoilDensity) || footing.SoilDensity < 0)
-                throw new ArgumentException("Invalid axial force, footing geometry or density.");
+                throw new ArgumentException("Invalid force vector, footing geometry or density.");
 
             // Self weight of footing and backfill
             double area = footing.LengthX * footing.WidthY;
@@ -42,6 +42,11 @@ namespace FoundationDesigner.Core.Calculations
             double maxPressure = directPressure + bendingPressureX + bendingPressureY;
             double minPressure = directPressure - bendingPressureX - bendingPressureY;
 
+            if (!double.IsFinite(maxPressure) || !double.IsFinite(minPressure) ||
+                !double.IsFinite(area) || area <= 0 || !double.IsFinite(zx) || !double.IsFinite(zy) ||
+                zx <= 0 || zy <= 0)
+                throw new ArgumentException("Computed bearing pressure or section properties are outside the finite range.");
+
             bool hasTension = minPressure < 0;
             bool hasUplift = totalAxialLoad < 0;
 
@@ -56,9 +61,9 @@ namespace FoundationDesigner.Core.Calculations
                 HasTension = hasTension,
                 HasUplift = hasUplift,
                 // Estimated backfill alone cannot qualify an upward action for automatic design.
-                IsSafe = reaction.IsCompressive && !hasTension && !hasUplift &&
-                         double.IsFinite(footing.NetAllowableBearingCapacity) &&
-                         maxPressure <= footing.NetAllowableBearingCapacity
+                IsSafe = footing.IsGrossBearingCapacityConfirmed && reaction.IsCompressive && !hasTension && !hasUplift &&
+                         double.IsFinite(footing.GrossAllowableBearingCapacity) &&
+                         maxPressure <= footing.GrossAllowableBearingCapacity
             };
         }
     }

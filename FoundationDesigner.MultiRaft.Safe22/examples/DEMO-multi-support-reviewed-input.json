@@ -1,0 +1,240 @@
+{
+  "source": {
+    "catalog": {
+      "model": {
+        "modelPath": "SYNTHETIC_NOT_FOR_CONSTRUCTION.edb",
+        "productVersion": "24.0.0",
+        "units": "kN_m_C",
+        "locked": true
+      },
+      "modelSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "combinations": [
+        {
+          "name": "serviceX",
+          "csiType": 0,
+          "selectedForOutput": true,
+          "availability": 0,
+          "terms": [
+            {
+              "name": "FakeDead",
+              "itemKind": "LoadCase",
+              "factor": 1
+            }
+          ]
+        },
+        {
+          "name": "strengthX",
+          "csiType": 0,
+          "selectedForOutput": true,
+          "availability": 0,
+          "terms": [
+            {
+              "name": "FakeDead",
+              "itemKind": "LoadCase",
+              "factor": 1.5
+            }
+          ]
+        }
+      ]
+    },
+    "joints": [
+      {
+        "jointId": "A",
+        "globalXM": -2,
+        "globalYM": 0,
+        "globalZM": 1
+      },
+      {
+        "jointId": "B",
+        "globalXM": 2,
+        "globalYM": 1,
+        "globalZM": 1
+      }
+    ],
+    "import": {
+      "model": {
+        "modelPath": "SYNTHETIC_NOT_FOR_CONSTRUCTION.edb",
+        "productVersion": "24.0.0",
+        "units": "kN_m_C",
+        "locked": true
+      },
+      "readUtc": "2026-12-22T00:00:00Z",
+      "reactions": [
+        {
+          "sourceRow": {
+            "joint": "A",
+            "element": "EA",
+            "source": "serviceX",
+            "stepType": "Single Value",
+            "step": 0,
+            "f1": 0,
+            "f2": 0,
+            "f3": 200,
+            "m1": -10,
+            "m2": 20,
+            "m3": 0,
+            "localAxesAreGlobal": true,
+            "verticalDisplacementRestrained": true
+          },
+          "sourceDefinition": {
+            "name": "serviceX",
+            "kind": 1,
+            "classification": 1
+          },
+          "joint": "A",
+          "fxKn": 0,
+          "fyKn": 0,
+          "fzCompressionKn": 200,
+          "mxKnM": 10,
+          "myKnM": -20,
+          "mzKnM": 0
+        },
+        {
+          "sourceRow": {
+            "joint": "A",
+            "element": "EA",
+            "source": "strengthX",
+            "stepType": "Single Value",
+            "step": 0,
+            "f1": 0,
+            "f2": 0,
+            "f3": 300,
+            "m1": -15,
+            "m2": 30,
+            "m3": 0,
+            "localAxesAreGlobal": true,
+            "verticalDisplacementRestrained": true
+          },
+          "sourceDefinition": {
+            "name": "strengthX",
+            "kind": 1,
+            "classification": 2
+          },
+          "joint": "A",
+          "fxKn": 0,
+          "fyKn": 0,
+          "fzCompressionKn": 300,
+          "mxKnM": 15,
+          "myKnM": -30,
+          "mzKnM": 0
+        },
+        {
+          "sourceRow": {
+            "joint": "B",
+            "element": "EB",
+            "source": "serviceX",
+            "stepType": "Single Value",
+            "step": 0,
+            "f1": 0,
+            "f2": 0,
+            "f3": 300,
+            "m1": 5,
+            "m2": -10,
+            "m3": 0,
+            "localAxesAreGlobal": true,
+            "verticalDisplacementRestrained": true
+          },
+          "sourceDefinition": {
+            "name": "serviceX",
+            "kind": 1,
+            "classification": 1
+          },
+          "joint": "B",
+          "fxKn": 0,
+          "fyKn": 0,
+          "fzCompressionKn": 300,
+          "mxKnM": -5,
+          "myKnM": 10,
+          "mzKnM": 0
+        },
+        {
+          "sourceRow": {
+            "joint": "B",
+            "element": "EB",
+            "source": "strengthX",
+            "stepType": "Single Value",
+            "step": 0,
+            "f1": 0,
+            "f2": 0,
+            "f3": 450,
+            "m1": 7.5,
+            "m2": -15,
+            "m3": 0,
+            "localAxesAreGlobal": true,
+            "verticalDisplacementRestrained": true
+          },
+          "sourceDefinition": {
+            "name": "strengthX",
+            "kind": 1,
+            "classification": 2
+          },
+          "joint": "B",
+          "fxKn": 0,
+          "fyKn": 0,
+          "fzCompressionKn": 450,
+          "mxKnM": -7.5,
+          "myKnM": 15,
+          "mzKnM": 0
+        }
+      ]
+    }
+  },
+  "footprints": [
+    {
+      "jointId": "A",
+      "lengthX": 1,
+      "widthY": 1,
+      "monolithicSignedTransferReviewed": true
+    },
+    {
+      "jointId": "B",
+      "lengthX": 1,
+      "widthY": 1,
+      "monolithicSignedTransferReviewed": true
+    }
+  ],
+  "geometry": {
+    "centerX": 0,
+    "centerY": 0,
+    "shellZ": 0,
+    "lengthX": 8,
+    "widthY": 6,
+    "thickness": 0.6,
+    "targetPanel": 0.4
+  },
+  "soil": {
+    "stiffnessKnPerM3": 20000,
+    "grossAllowableKpa": 200,
+    "requireNoUpliftAtSls": true
+  },
+  "material": {
+    "name": "M30",
+    "elasticModulusKpa": 25000000,
+    "poissonRatio": 0.2,
+    "thermalCoefficientPerC": 1e-05,
+    "compressiveStrengthMpa": 30
+  },
+  "numericalInPlaneGaugesAttested": true,
+  "selfWeightTreatment": "IncludedInSuppliedActions",
+  "additionalPressures": [
+    {
+      "combination": "serviceX",
+      "limitState": "SLS",
+      "additionalDownwardKpa": 10
+    },
+    {
+      "combination": "strengthX",
+      "limitState": "ULS",
+      "additionalDownwardKpa": 15
+    }
+  ],
+  "grades": {
+    "concreteGrade": "M30",
+    "reinforcementGrade": "Fe500",
+    "fyMpa": 500,
+    "fuMpa": 550,
+    "elasticSteelMpa": 200000,
+    "thermalSteelPerC": 1.2e-05,
+    "reviewedMaterialEvidence": "Synthetic QA assumptions only, not a material certificate"
+  }
+}

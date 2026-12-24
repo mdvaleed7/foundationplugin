@@ -14,12 +14,12 @@ namespace FoundationDesigner.Core.Optimization
 
         public Footing Optimize(List<Reaction> allReactions, Footing baseFooting, double concreteUnitCost, double steelUnitCost)
         {
-            if (allReactions.Any(r => !r.IsCompressive))
+            if (!baseFooting.IsGrossBearingCapacityConfirmed || allReactions.Any(r => !r.IsCompressive || !r.HasExplicitCombinationType))
                 throw new ArgumentException("Automatic design requires compressive reactions.");
 
             // 1. Separate Service and Ultimate
-            var serviceReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service).ToList();
-            var ultimateReactions = allReactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Ultimate).ToList();
+            var serviceReactions = allReactions.Where(r => r.CombinationType == LoadCombinationType.Service).ToList();
+            var ultimateReactions = allReactions.Where(r => r.CombinationType == LoadCombinationType.Ultimate).ToList();
             if (serviceReactions.Count == 0)
                 throw new ArgumentException("Optimization requires at least one compressive service reaction.");
             if (ultimateReactions.Count == 0)
@@ -57,7 +57,8 @@ namespace FoundationDesigner.Core.Optimization
                             ConcreteGrade = baseFooting.ConcreteGrade,
                             SteelGrade = baseFooting.SteelGrade,
                             ClearCover = baseFooting.ClearCover,
-                            NetAllowableBearingCapacity = baseFooting.NetAllowableBearingCapacity,
+                            GrossAllowableBearingCapacity = baseFooting.GrossAllowableBearingCapacity,
+                            IsGrossBearingCapacityConfirmed = baseFooting.IsGrossBearingCapacityConfirmed,
                             SoilDensity = baseFooting.SoilDensity,
                             ConcreteDensity = baseFooting.ConcreteDensity,
                             DepthOfFoundation = baseFooting.DepthOfFoundation

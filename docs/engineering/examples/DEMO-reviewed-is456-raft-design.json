@@ -1,0 +1,406 @@
+{
+  "concreteEdition": "IS 456:2000 + Amendments 1–6",
+  "raftEdition": "IS 2950 (Part 1):1981 + Amendment 1",
+  "adoptedForProject": true,
+  "supportedCenteredSingleInteriorNoOpening": true,
+  "raftXMM": 2000,
+  "raftYMM": 2000,
+  "thicknessMm": 400,
+  "column": {
+    "lengthMm": 300,
+    "widthMm": 700,
+    "xCenterM": 0,
+    "yCenterM": 0,
+    "punchingEffectiveDepthMm": 334,
+    "entireUsablePerimeterReviewed": true,
+    "effectiveDepthEvidence": "Synthetic fixture, reviewed two-direction bar centroids"
+  },
+  "fckMpa": 30,
+  "expected": [
+    {
+      "name": "DEMO-U1",
+      "limitState": "ULS"
+    },
+    {
+      "name": "DEMO-U2",
+      "limitState": "ULS"
+    },
+    {
+      "name": "DEMO-S1",
+      "limitState": "SLS"
+    }
+  ],
+  "reinforcement": [
+    {
+      "direction": "X",
+      "steel": {
+        "thicknessMm": 400,
+        "widthMm": 2000,
+        "nominalFaceCoverMm": 50,
+        "offsetBehindCoverMm": 0,
+        "barDiameterMm": 16,
+        "developedBars": 19,
+        "fckMpa": 30,
+        "fyMpa": 415,
+        "face": "top"
+      },
+      "centerSpacingMm": 100,
+      "leftBarCenterMm": 100,
+      "maxAggregateMm": 20
+    },
+    {
+      "direction": "X",
+      "steel": {
+        "thicknessMm": 400,
+        "widthMm": 2000,
+        "nominalFaceCoverMm": 50,
+        "offsetBehindCoverMm": 0,
+        "barDiameterMm": 16,
+        "developedBars": 19,
+        "fckMpa": 30,
+        "fyMpa": 415,
+        "face": "bottom"
+      },
+      "centerSpacingMm": 100,
+      "leftBarCenterMm": 100,
+      "maxAggregateMm": 20
+    },
+    {
+      "direction": "Y",
+      "steel": {
+        "thicknessMm": 400,
+        "widthMm": 2000,
+        "nominalFaceCoverMm": 50,
+        "offsetBehindCoverMm": 16,
+        "barDiameterMm": 16,
+        "developedBars": 19,
+        "fckMpa": 30,
+        "fyMpa": 415,
+        "face": "top"
+      },
+      "centerSpacingMm": 100,
+      "leftBarCenterMm": 100,
+      "maxAggregateMm": 20
+    },
+    {
+      "direction": "Y",
+      "steel": {
+        "thicknessMm": 400,
+        "widthMm": 2000,
+        "nominalFaceCoverMm": 50,
+        "offsetBehindCoverMm": 16,
+        "barDiameterMm": 16,
+        "developedBars": 19,
+        "fckMpa": 30,
+        "fyMpa": 415,
+        "face": "bottom"
+      },
+      "centerSpacingMm": 100,
+      "leftBarCenterMm": 100,
+      "maxAggregateMm": 20
+    }
+  ],
+  "cases": [
+    {
+      "name": "DEMO-U1",
+      "limitState": "ULS",
+      "demandSource": "INDEPENDENT_REVIEWED_CONCURRENT_DEMAND",
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "concurrentAndReviewed": true,
+      "x": {
+        "signedKnM": 100,
+        "positiveKnM": 200,
+        "negativeKnM": -100,
+        "signedTwistKnM": 0,
+        "quadratureDeltaKnM": 0,
+        "absoluteTwistKnM": 0
+      },
+      "y": {
+        "signedKnM": -100,
+        "positiveKnM": 100,
+        "negativeKnM": -200,
+        "signedTwistKnM": 0,
+        "quadratureDeltaKnM": 0,
+        "absoluteTwistKnM": 0
+      },
+      "cuts": [
+        {
+          "direction": "X",
+          "side": "Negative",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 342,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "X",
+          "side": "Positive",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 342,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "Y",
+          "side": "Negative",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 326,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "Y",
+          "side": "Positive",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 326,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        }
+      ],
+      "punching": {
+        "demand": {
+          "appliedDownKn": 900,
+          "soilUpKn": 300,
+          "netDownKn": 600,
+          "quadratureDeltaKn": 0
+        },
+        "transfer": {
+          "totalMxKnM": 0,
+          "totalMyKnM": 0,
+          "shearMxKnM": null,
+          "shearMyKnM": null,
+          "verifiedCriticalCentroidApportionment": ""
+        },
+        "samePerimeterAndLoadsVerified": true
+      },
+      "cracks": null
+    },
+    {
+      "name": "DEMO-U2",
+      "limitState": "ULS",
+      "demandSource": "INDEPENDENT_REVIEWED_CONCURRENT_DEMAND",
+      "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "concurrentAndReviewed": true,
+      "x": {
+        "signedKnM": -100,
+        "positiveKnM": 150,
+        "negativeKnM": -250,
+        "signedTwistKnM": 0,
+        "quadratureDeltaKnM": 0,
+        "absoluteTwistKnM": 0
+      },
+      "y": {
+        "signedKnM": 190,
+        "positiveKnM": 300,
+        "negativeKnM": -110,
+        "signedTwistKnM": 0,
+        "quadratureDeltaKnM": 0,
+        "absoluteTwistKnM": 0
+      },
+      "cuts": [
+        {
+          "direction": "X",
+          "side": "Negative",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 342,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "X",
+          "side": "Positive",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 342,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "Y",
+          "side": "Negative",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 326,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        },
+        {
+          "direction": "Y",
+          "side": "Positive",
+          "tensionFace": "bottom",
+          "distanceFromFaceMm": 326,
+          "reference": {
+            "reviewedFckMpa": 30,
+            "reviewedLowerPtPercent": 0.5,
+            "concreteShearMpa": 0.5,
+            "maximumBeamShearMpa": 3.5,
+            "documentedReference": "M30 reference from reviewed IS 456 specimen only",
+            "actualTensionBarsQualify": true
+          },
+          "demand": {
+            "appliedDownKn": 300,
+            "soilUpKn": 50,
+            "netDownKn": 250,
+            "quadratureDeltaKn": 0
+          },
+          "wholeWidthAndOriginVerified": true
+        }
+      ],
+      "punching": {
+        "demand": {
+          "appliedDownKn": 900,
+          "soilUpKn": 300,
+          "netDownKn": 600,
+          "quadratureDeltaKn": 0
+        },
+        "transfer": {
+          "totalMxKnM": 0,
+          "totalMyKnM": 0,
+          "shearMxKnM": null,
+          "shearMyKnM": null,
+          "verifiedCriticalCentroidApportionment": ""
+        },
+        "samePerimeterAndLoadsVerified": true
+      },
+      "cracks": null
+    },
+    {
+      "name": "DEMO-S1",
+      "limitState": "SLS",
+      "demandSource": "INDEPENDENT_REVIEWED_CONCURRENT_DEMAND",
+      "sourceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "concurrentAndReviewed": true,
+      "x": null,
+      "y": null,
+      "cuts": null,
+      "punching": null,
+      "cracks": [
+        {
+          "direction": "X",
+          "face": "top",
+          "serviceSteelStressMpa": 150,
+          "neutralAxisMm": 100,
+          "reviewedMeanSurfaceStrain": 0.0008,
+          "reviewedApplicableLimitMm": 0.1,
+          "stressAndLimitEvidence": "Synthetic reviewed arithmetic example, not native SAFE or measured data."
+        },
+        {
+          "direction": "X",
+          "face": "bottom",
+          "serviceSteelStressMpa": 150,
+          "neutralAxisMm": 100,
+          "reviewedMeanSurfaceStrain": 0.0005,
+          "reviewedApplicableLimitMm": 0.1,
+          "stressAndLimitEvidence": "Synthetic reviewed arithmetic example, not native SAFE or measured data."
+        },
+        {
+          "direction": "Y",
+          "face": "top",
+          "serviceSteelStressMpa": 150,
+          "neutralAxisMm": 100,
+          "reviewedMeanSurfaceStrain": 0.0005,
+          "reviewedApplicableLimitMm": 0.1,
+          "stressAndLimitEvidence": "Synthetic reviewed arithmetic example, not native SAFE or measured data."
+        },
+        {
+          "direction": "Y",
+          "face": "bottom",
+          "serviceSteelStressMpa": 150,
+          "neutralAxisMm": 100,
+          "reviewedMeanSurfaceStrain": 0.0005,
+          "reviewedApplicableLimitMm": 0.1,
+          "stressAndLimitEvidence": "Synthetic reviewed arithmetic example, not native SAFE or measured data."
+        }
+      ]
+    }
+  ]
+}

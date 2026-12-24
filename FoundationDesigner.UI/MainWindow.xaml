@@ -129,6 +129,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <ui:TextBlock Grid.Row="0" Grid.Column="0" Text="Concrete fck (MPa)" VerticalAlignment="Center"/>
@@ -136,8 +137,8 @@
                             <ui:TextBlock Grid.Row="0" Grid.Column="3" Text="Steel fy (MPa)" VerticalAlignment="Center"/>
                             <ui:TextBox Grid.Row="0" Grid.Column="4" Text="{Binding SteelGrade, StringFormat=F0}" Margin="0,3"/>
 
-                            <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="Net SBC (kPa)" VerticalAlignment="Center"/>
-                            <ui:TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NetAllowableSbc, StringFormat=F1}" Margin="0,3"/>
+                            <ui:TextBlock Grid.Row="1" Grid.Column="0" Text="Gross SBC (kPa)" VerticalAlignment="Center"/>
+                            <ui:TextBox Grid.Row="1" Grid.Column="1" Text="{Binding GrossAllowableSbc, StringFormat=F1}" Margin="0,3"/>
                             <ui:TextBlock Grid.Row="1" Grid.Column="3" Text="Soil γ (kN/m³)" VerticalAlignment="Center"/>
                             <ui:TextBox Grid.Row="1" Grid.Column="4" Text="{Binding SoilDensity, StringFormat=F1}" Margin="0,3"/>
 
@@ -146,6 +147,9 @@
                             <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="Steel Rate (/kg)" VerticalAlignment="Center"/>
                             <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding SteelUnitCost, StringFormat=F0}" Margin="0,3"/>
 
+                            <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,4"
+                                Content="I confirm this allowable SBC is gross (net is unsupported)"
+                                IsChecked="{Binding IsGrossBearingCapacityConfirmed}"/>
                             <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="Winkler ks (kN/m³)" VerticalAlignment="Center"/>
                             <ui:TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SubgradeModulusKnM3, StringFormat=F0}" Margin="0,3"/>
                             <ui:TextBlock Grid.Row="3" Grid.Column="3" Text="FEA Divisions" VerticalAlignment="Center"/>
@@ -163,6 +167,7 @@
                                          AutoGenerateColumns="False" CanUserAddRows="False" Height="210">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Load Combo" Binding="{Binding LoadCombination, UpdateSourceTrigger=PropertyChanged}" Width="118"/>
+                                    <DataGridTextColumn Header="Type (Service/Ultimate)" Binding="{Binding CombinationType, UpdateSourceTrigger=LostFocus}" Width="136"/>
                                     <DataGridTextColumn Header="Fz (kN)" Binding="{Binding Fz, StringFormat=F1}" Width="64"/>
                                     <DataGridTextColumn Header="Fx" Binding="{Binding Fx, StringFormat=F1}" Width="48"/>
                                     <DataGridTextColumn Header="Fy" Binding="{Binding Fy, StringFormat=F1}" Width="48"/>

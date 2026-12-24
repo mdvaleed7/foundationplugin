@@ -110,7 +110,7 @@ namespace FoundationDesigner.Reporting
                     Pair(table, "Length (Lx)", $"{footing.LengthX:F2} m", "Concrete Grade", $"M{footing.ConcreteGrade:F0} (fck = {footing.ConcreteGrade:F0} MPa)");
                     Pair(table, "Width (Wy)", $"{footing.WidthY:F2} m", "Steel Grade", $"Fe{footing.SteelGrade:F0} (fy = {footing.SteelGrade:F0} MPa)");
                     Pair(table, "Thickness (D)", $"{footing.Thickness:F2} m (dX={eval.EffectiveDepthXMm:F0}, dY={eval.EffectiveDepthYMm:F0} mm)", "Clear Cover", $"{footing.ClearCover * 1000:F0} mm");
-                    Pair(table, "Column Size", $"{footing.ColumnLengthX:F2} m x {footing.ColumnWidthY:F2} m", "Allowable SBC", $"{footing.NetAllowableBearingCapacity:F1} kPa");
+                    Pair(table, "Column Size", $"{footing.ColumnLengthX:F2} m x {footing.ColumnWidthY:F2} m", "Gross allowable SBC", footing.IsGrossBearingCapacityConfirmed ? $"{footing.GrossAllowableBearingCapacity:F1} kPa (confirmed)" : "NOT CONFIRMED");
                     Pair(table, "Foundation Depth", $"{footing.DepthOfFoundation:F2} m", "Soil / Conc. Density", $"{footing.SoilDensity:F1} / {footing.ConcreteDensity:F1} kN/m³");
                     Pair(table, "Concrete Volume", $"{eval.ConcreteVolumeM3:F2} m³", "Est. Rebar Mass", $"{eval.EstimatedSteelKg:F1} kg");
                 });
@@ -166,7 +166,7 @@ namespace FoundationDesigner.Reporting
                 column.Item().Text(
                     $"• Bottom X-Direction (parallel to Lx = {footing.LengthX:F2} m): Mu = {eval.GoverningMomentXKnM:F1} kN-m | Ast,req = {eval.RequiredAstXMm2:F0} mm² | Provided: {eval.RebarCalloutX} ({eval.ProvidedAstXMm2:F0} mm²)\n" +
                     $"• Bottom Y-Direction (parallel to Wy = {footing.WidthY:F2} m): Mu = {eval.GoverningMomentYKnM:F1} kN-m | Ast,req = {eval.RequiredAstYMm2:F0} mm² | Provided: {eval.RebarCalloutY} ({eval.ProvidedAstYMm2:F0} mm²)\n" +
-                    $"• Governing Service Bearing Pressure ({eval.GoverningServiceCase}): p_min = {eval.GoverningServiceMinPressureKpa:F1} kPa, p_avg = {eval.GoverningServiceAvgPressureKpa:F1} kPa, p_max = {eval.GoverningServiceMaxPressureKpa:F1} kPa (SBC = {footing.NetAllowableBearingCapacity:F1} kPa)."
+                    $"• Governing Service Bearing Pressure ({eval.GoverningServiceCase}): p_min = {eval.GoverningServiceMinPressureKpa:F1} kPa, p_avg = {eval.GoverningServiceAvgPressureKpa:F1} kPa, p_max = {eval.GoverningServiceMaxPressureKpa:F1} kPa (SBC = {footing.GrossAllowableBearingCapacity:F1} kPa)."
                 ).FontSize(9f);
 
                 if (eval.Warnings.Count > 0)

@@ -73,7 +73,23 @@ namespace FoundationDesigner.UI.ViewModels
         private double _steelGrade = 500.0;
 
         [ObservableProperty]
-        private double _netAllowableSbc = 200.0;
+        private double _grossAllowableSbc = 200.0;
+
+        [ObservableProperty]
+        private bool _isGrossBearingCapacityConfirmed;
+
+        partial void OnGrossAllowableSbcChanged(double value)
+        {
+            IsGrossBearingCapacityConfirmed = false;
+            LatestEvaluation = null;
+            OverallStatusText = "NOT CHECKED";
+        }
+
+        partial void OnIsGrossBearingCapacityConfirmedChanged(bool value)
+        {
+            LatestEvaluation = null;
+            OverallStatusText = "NOT CHECKED";
+        }
 
         [ObservableProperty]
         private double _soilDensity = 18.0;
@@ -140,7 +156,8 @@ namespace FoundationDesigner.UI.ViewModels
             ConcreteGrade = ConcreteGrade,
             SteelGrade = SteelGrade,
             ClearCover = ClearCoverMm / 1000.0,
-            NetAllowableBearingCapacity = NetAllowableSbc,
+            GrossAllowableBearingCapacity = GrossAllowableSbc,
+            IsGrossBearingCapacityConfirmed = IsGrossBearingCapacityConfirmed,
             SoilDensity = SoilDensity,
             ConcreteDensity = 25.0,
             DepthOfFoundation = DepthOfFoundation
@@ -166,9 +183,9 @@ namespace FoundationDesigner.UI.ViewModels
             _demoService.Connect();
             DataOriginBanner = _demoService.DataOrigin;
             Reactions.Clear();
-            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "DL+LL", Fz = 850, Fx = 15, Fy = 10, Mx = 35, My = 45 });
-            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.5(DL+LL)", Fz = 1275, Fx = 22.5, Fy = 15, Mx = 52.5, My = 67.5 });
-            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.2(DL+LL+EQX)", Fz = 1020, Fx = 55, Fy = 12, Mx = 42, My = 110 });
+            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "DL+LL", CombinationType = LoadCombinationType.Service, Fz = 850, Fx = 15, Fy = 10, Mx = 35, My = 45 });
+            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.5(DL+LL)", CombinationType = LoadCombinationType.Ultimate, Fz = 1275, Fx = 22.5, Fy = 15, Mx = 52.5, My = 67.5 });
+            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.2(DL+LL+EQX)", CombinationType = LoadCombinationType.Ultimate, Fz = 1020, Fx = 55, Fy = 12, Mx = 42, My = 110 });
             StatusMessage = "Loaded sample demo reactions (offline mock provider; verify against actual ETABS export before design).";
             RunFullCheck();
         }
@@ -176,7 +193,7 @@ namespace FoundationDesigner.UI.ViewModels
         [RelayCommand]
         private void AddReactionRow()
         {
-            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.5(DL+LL)", Fz = 1000, Fx = 0, Fy = 0, Mx = 0, My = 0 });
+            Reactions.Add(new Reaction { Node = "C1", LoadCombination = "1.5(DL+LL)", CombinationType = LoadCombinationType.Ultimate, Fz = 1000, Fx = 0, Fy = 0, Mx = 0, My = 0 });
             DataOriginBanner = "MANUAL USER INPUT — Reactions modified by user";
             StatusMessage = "Added reaction row. Re-run check to update results.";
         }
@@ -197,7 +214,9 @@ namespace FoundationDesigner.UI.ViewModels
         {
             try
             {
-                var serviceList = Reactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service).ToList();
+                if (Reactions.Any(r => !r.HasExplicitCombinationType))
+                    throw new ArgumentException("Classify every load combination as Service or Ultimate first.");
+                var serviceList = Reactions.Where(r => r.CombinationType == LoadCombinationType.Service).ToList();
                 var baseFooting = BuildFootingModel();
                 var sized = _sizer.SizeFooting(serviceList, baseFooting, ForceSquare);
                 LengthX = Math.Round(sized.LengthX, 3);
@@ -261,7 +280,7 @@ namespace FoundationDesigner.UI.ViewModels
                     $"Effective Depths: dX = {eval.EffectiveDepthXMm:F0} mm, dY = {eval.EffectiveDepthYMm:F0} mm\n" +
                     $"X-Direction (parallel to Lx = {footing.LengthX:F2} m): Mu = {eval.GoverningMomentXKnM:F1} kN·m | Ast,req = {eval.RequiredAstXMm2:F0} mm² | {eval.RebarCalloutX}\n" +
                     $"Y-Direction (parallel to Wy = {footing.WidthY:F2} m): Mu = {eval.GoverningMomentYKnM:F1} kN·m | Ast,req = {eval.RequiredAstYMm2:F0} mm² | {eval.RebarCalloutY}\n" +
-                    $"Service Bearing ({eval.GoverningServiceCase}): p_min = {eval.GoverningServiceMinPressureKpa:F1} kPa, p_avg = {eval.GoverningServiceAvgPressureKpa:F1} kPa, p_max = {eval.GoverningServiceMaxPressureKpa:F1} kPa (SBC = {footing.NetAllowableBearingCapacity:F1} kPa)\n" +
+                    $"Service Bearing ({eval.GoverningServiceCase}): p_min = {eval.GoverningServiceMinPressureKpa:F1} kPa, p_avg = {eval.GoverningServiceAvgPressureKpa:F1} kPa, p_max = {eval.GoverningServiceMaxPressureKpa:F1} kPa (SBC = {footing.GrossAllowableBearingCapacity:F1} kPa)\n" +
                     $"Quantities: Concrete = {eval.ConcreteVolumeM3:F2} m³ | Est. Bottom Steel = {eval.EstimatedSteelKg:F1} kg | Est. Cost = {estCost:N0}";
 
                 RunWinklerStripInternal(footing);
@@ -284,7 +303,7 @@ namespace FoundationDesigner.UI.ViewModels
                 return;
             }
 
-            var svc = Reactions.Where(r => new LoadCombination(r.LoadCombination).Type == LoadCombinationType.Service && r.IsCompressive)
+            var svc = Reactions.Where(r => r.CombinationType == LoadCombinationType.Service && r.IsCompressive)
                                .OrderByDescending(r => r.Fz)
                                .FirstOrDefault();
             if (svc == null)
@@ -329,7 +348,8 @@ namespace FoundationDesigner.UI.ViewModels
         {
             var footing = BuildFootingModel();
             var decision = BuildFoundationDecision(footing);
-            new DrawingGenerator().GeneratePlan(decision, footing, filePath, LatestEvaluation);
+            var evaluation = _evaluator.Evaluate(footing, Reactions.ToList(), DataOriginBanner);
+            new DrawingGenerator().GeneratePlan(decision, footing, filePath, evaluation);
             StatusMessage = $"Exported DXF plan to {filePath}";
         }
 
@@ -337,7 +357,8 @@ namespace FoundationDesigner.UI.ViewModels
         {
             var footing = BuildFootingModel();
             var decision = BuildFoundationDecision(footing);
-            new ReportGenerator().GenerateReport(footing, decision, filePath, LatestEvaluation);
+            var evaluation = _evaluator.Evaluate(footing, Reactions.ToList(), DataOriginBanner);
+            new ReportGenerator().GenerateReport(footing, decision, filePath, evaluation);
             StatusMessage = $"Exported PDF calculation report to {filePath}";
         }
     }

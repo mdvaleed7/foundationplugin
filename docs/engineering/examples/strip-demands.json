@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "mode": "full_contact",
+  "lengthM": 6,
+  "widthM": 4,
+  "thicknessM": 0.2,
+  "elasticModulusKpa": 25000000,
+  "poisson": 0,
+  "verticalSpringKnPerM3": 20000,
+  "loads": [
+    {
+      "xMinM": -3,
+      "xMaxM": 0,
+      "yMinM": -2,
+      "yMaxM": 2,
+      "pressureKpa": 40
+    },
+    {
+      "xMinM": 0,
+      "xMaxM": 3,
+      "yMinM": -2,
+      "yMaxM": 2,
+      "pressureKpa": 50
+    }
+  ],
+  "combinationName": "DEMO-ULS-STEP",
+  "limitState": "ULS",
+  "demands": [
+    {
+      "id": "strip-x-1",
+      "kind": "strip_moment",
+      "axis": "X",
+      "sectionM": 1,
+      "tangentMinM": -2,
+      "tangentMaxM": 2
+    },
+    {
+      "id": "full-cut-x-1",
+      "kind": "full_width_cut",
+      "axis": "X",
+      "sectionM": 1,
+      "side": "positive"
+    },
+    {
+      "id": "interior-r",
+      "kind": "interior_control_area",
+      "xMinM": 0.25,
+      "xMaxM": 1.25,
+      "yMinM": -0.5,
+      "yMaxM": 0.5
+    }
+  ]
+}
