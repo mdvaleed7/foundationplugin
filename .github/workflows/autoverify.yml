@@ -27,17 +27,28 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/autoverify-dotnet
         with:
           dotnet-version: 8.0.x
 
-      - run: dotnet tool restore
+      - run: |
+          $sdk = dotnet --version
+          if ($LASTEXITCODE -ne 0 -or $sdk -notmatch '^8\.0\.\d+$') { throw "Expected .NET 8 SDK, got '$sdk'" }
+          Write-Host "AutoVerify SDK $sdk"
+          dotnet tool restore
 
       - name: Run Trusted Evaluator outside workspace from trusted base commit
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $baseRef = if ($env:GITHUB_BASE_REF) { "origin/$($env:GITHUB_BASE_REF)" } else { "autoverify-trusted-base" }
-          $baseSha = (git rev-parse --verify $baseRef).Trim()
+          $mainArgs = @()
+          if ($env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_EVENT_NAME -in 'push','workflow_dispatch') {
+            $mainArgs = @('-AllowOnMain')
+          }
+          $baseRef = if ($env:GITHUB_BASE_REF) { "refs/remotes/origin/$($env:GITHUB_BASE_REF)" } else { "refs/tags/autoverify-trusted-base-net8-v1" }
+          $baseSha = (git rev-parse --verify "$baseRef^{commit}").Trim()
+          if ($LASTEXITCODE -ne 0 -or $baseSha -notmatch '^[0-9a-f]{40}$') { throw "Missing trusted base $baseRef" }
           $evalDir = Join-Path $env:RUNNER_TEMP 'optistruct-trusted-evaluator-fd'
           $evDir = Join-Path $env:RUNNER_TEMP 'optistruct-evidence-fd'
           New-Item -ItemType Directory -Path $evalDir, $evDir -Force | Out-Null
@@ -61,7 +72,8 @@ jobs:
 
           powershell -NoProfile -ExecutionPolicy Bypass -File "$verifyOut" `
             -Mode verify -ChangeScope engine -CiOfflineOnly -TrustedBase $baseSha `
-            -RepoRootOverride $env:GITHUB_WORKSPACE -EvidenceRoot $evDir -ExpectedEvaluatorSha256 $expectedSha -IsolatedExecution
+            -RepoRootOverride $env:GITHUB_WORKSPACE -EvidenceRoot $evDir -ExpectedEvaluatorSha256 $expectedSha -IsolatedExecution @mainArgs
+          if ($LASTEXITCODE -eq 2) { Write-Host '::warning::AutoVerify BLOCKED. See the gate results and evidence for required approvals or checks.' }
           exit $LASTEXITCODE
 
       - if: always()
@@ -80,7 +92,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/autoverify-dotnet
+        with:
+          dotnet-version: 8.0.x
       - shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1' -TargetRepo $env:GITHUB_WORKSPACE -Mode verify -ChangeScope all
+          $mainArgs = @()
+          if ($env:GITHUB_REF -ceq 'refs/heads/main') { $mainArgs = @('-AllowOnMain') }
+          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1' -TargetRepo $env:GITHUB_WORKSPACE -Mode verify -ChangeScope all @mainArgs
           exit $LASTEXITCODE
