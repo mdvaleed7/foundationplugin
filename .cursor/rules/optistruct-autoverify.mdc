@@ -1,6 +1,0 @@
----
-description: OptiStruct-AutoVerify anti-cheat governance for Foundation Designer
-globs: ["**/*"]
-alwaysApply: true
----
-Follow `AGENTS.md` and `AutoVerify/program.md`. Edit only `AutoVerify/experiment.json` `allowed_paths`, never touch protected files or `main`, and validate strictly via `OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1`.

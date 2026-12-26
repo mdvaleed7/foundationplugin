@@ -53,9 +53,3 @@ nunit-*.xml
 # Additonal paths
 .idea/
 *.iml
-
-# AutoVerify ephemeral logs, runtime ledger & mutation scratch
-AutoVerify/logs/
-AutoVerify/results.jsonl
-AutoVerify/tmp_*/
-StrykerOutput/
