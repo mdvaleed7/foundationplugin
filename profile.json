@@ -1,0 +1,25 @@
+{
+  "helper": false,
+  "trusted_base": "8ced29134a2ed59819a8a159d370545b75e4be39",
+  "tools": "8ced29134a2ed59819a8a159d370545b75e4be39",
+  "assets": [
+    ".agent",
+    ".codex",
+    ".config/dotnet-tools.json",
+    ".cursor",
+    ".editorconfig",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "AutoVerify",
+    "Directory.Build.props",
+    "Directory.Build.targets",
+    "tests/OptiStruct.AutoVerify.Tests",
+    "tests/OptiStruct.AutoVerify.GuiTests"
+  ],
+  "bridges": {
+    ".gitignore": "c12fcc2f61a45ee29bd2e5e55dc284c6a9f5cdaf"
+  },
+  "workflow_sha256": "dce71edfd7a97052c8cc5f1b6e8df4ae72e5c327bf912a084f7e5bbbd18573e9",
+  "evaluator_sha256": "efa74e57d3d3c66722ed7e8da56e2dd86c877cdb839b4b959f844c55dff348f8",
+  "launcher_sha256": "38c23035fc0074b856fb978b7b01b317db8001d9f7c7e33a348b6f716946540c"
+}

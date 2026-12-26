@@ -1,0 +1,45 @@
+name: OptiStruct verification
+description: Check a committed plugin with the pinned evaluator and .NET 8.
+inputs:
+  desktop:
+    description: Only the manually approved licensed runner may request desktop checks.
+    default: 'false'
+  etabs_copy_pid:
+    description: Disposable ETABS process ID for the manually approved Helper job.
+    default: '0'
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-dotnet@v4
+      env:
+        DOTNET_INSTALL_DIR: ${{ runner.temp }}/autoverify-dotnet
+      with:
+        dotnet-version: 8.0.x
+    - name: Run verification outside the plugin tree
+      shell: powershell
+      env:
+        AV_PIN: ${{ github.action_ref }}
+        AV_DESKTOP: ${{ inputs.desktop }}
+        ETABS_COPY_PID: ${{ inputs.etabs_copy_pid }}
+      run: |
+        $options = @()
+        if ($env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_EVENT_NAME -in 'push','workflow_dispatch') {
+          $options += '--allow-main'
+        }
+        if ($env:AV_DESKTOP -eq 'true') {
+          if ($env:GITHUB_EVENT_NAME -ne 'workflow_dispatch') { throw 'Manual approval required' }
+          $options += @('--desktop', '--etabs-pid', [int]$env:ETABS_COPY_PID)
+        }
+        python "$env:GITHUB_ACTION_PATH\verify.py" --repo "$env:GITHUB_WORKSPACE" --pin "$env:AV_PIN" --evidence "$env:RUNNER_TEMP\autoverify-evidence" @options
+        exit $LASTEXITCODE
+    - uses: actions/upload-artifact@v4
+      if: ${{ always() && inputs.desktop != 'true' }}
+      with:
+        name: autoverify-offline-evidence
+        path: ${{ runner.temp }}/autoverify-evidence/
+        if-no-files-found: error
+
