@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "approved_by": "mdvaleed7",
+  "approved_date_utc": "2026-12-26T07:08:04Z",
+  "policy": "Every mandatory test FQN below MUST be discovered (--list-tests) and executed with outcome Passed (0 skipped, 0 missing, 0 filtered). Never quarantine without human approval; any quarantined mandatory test forces its gate to BLOCKED.",
+  "existing_suite_min_tests": 189,
+  "gates": {
+    "G3": {
+      "project": "tests/OptiStruct.AutoVerify.Tests/OptiStruct.AutoVerify.Tests.csproj",
+      "filter": "Gate=G3",
+      "mandatory_tests": [
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BearingPressure_IsLinearUnderUniformForceAndDensityScaling",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BearingPressure_IsInvariantUnder90DegreeXYSwap",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BearingPressure_ConcentricZeroDepthEqualsExactFzOverArea",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BearingPressure_IsStrictlyMonotoneInAxialLoad",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BearingPressure_IsInvariantUnder180DegreeHorizontalReversal",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.Is456Flexure_MatchesExactCantileverStaticsAndPhysicalAstBounds",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.NonFiniteAndZeroBoundaryInputs_NeverReturnNaNOrFalseSafe",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.BuckinghamPiDimensionalScaling_PreservesBearingPressureExactly",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.UpliftAndUnconfirmedBearing_NeverQualifyAsSafe",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.Is456EquationBounds_OverReinforcedStubAndPunchingAspectRatio",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.SlidingAndOverturning_EnforceIs1904FactorOfSafety150",
+        "OptiStruct.AutoVerify.Tests.CorePropertyAndIntegrityTests.CoreThroughputAndMemoryMicrobenchmark_StaysWithinResourceEnvelope"
+      ]
+    },
+    "G4": {
+      "project": "tests/OptiStruct.AutoVerify.Tests/OptiStruct.AutoVerify.Tests.csproj",
+      "filter": "Gate=G4",
+      "mandatory_tests": [
+        "OptiStruct.AutoVerify.Tests.ApprovedBenchmarkTests.AllEngineeringBenchmarks_MustBeHumanApprovedAndWithinTolerance"
+      ]
+    },
+    "G6": {
+      "project": "tests/OptiStruct.AutoVerify.GuiTests/OptiStruct.AutoVerify.GuiTests.csproj",
+      "filter": "Gate=G6",
+      "mandatory_tests": [
+        "OptiStruct.AutoVerify.GuiTests.MainWindowFlaUiTests.RunFullCheckAndAutoSizeButtons_ProduceCorrectStatusTransitions"
+      ]
+    }
+  },
+  "quarantined_tests": []
+}

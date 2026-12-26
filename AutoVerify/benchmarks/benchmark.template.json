@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "benchmarks": [
+    {
+      "id": "BM-FD-00",
+      "title": "<Short engineering description>",
+      "standard": "<IS 456 / IS 1904 / ACI 318>",
+      "edition": "<2000 / 1986 / 2019>",
+      "clause": "<Exact clause or table reference>",
+      "units": "<kPa / kN*m / mm^2 / dimensionless>",
+      "hand_calculation": "<Complete step-by-step independent hand calculation>",
+      "approval_status": "DRAFT",
+      "approved_by": "",
+      "approved_date_utc": "",
+      "metric": "<bearing_q_max_kpa | bearing_q_min_kpa | is456_cantilever_mu_knm | is456_required_ast_mm2>",
+      "expected_value": 0.0,
+      "tolerance": 0.01,
+      "tolerance_type": "abs",
+      "inputs": {}
+    }
+  ]
+}

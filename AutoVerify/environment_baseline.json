@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "recorded_utc": "2026-12-26T07:08:04Z",
+  "dotnet_sdk_major_minor": "8.0",
+  "dotnet_sdk_pinned_local": "8.0.422",
+  "target_frameworks": [
+    "net8.0",
+    "net8.0-windows"
+  ],
+  "os_family": "Windows",
+  "os_version_local": "Microsoft Windows NT 10.0.26300.0",
+  "analyzers_and_tools": {
+    "SonarAnalyzer.CSharp": "9.32.0.97167",
+    "xunit": "2.9.2",
+    "xunit.runner.visualstudio": "2.8.2",
+    "FsCheck.Xunit": "2.16.6",
+    "coverlet.collector": "6.0.2",
+    "FlaUI.UIA3": "4.0.0",
+    "Microsoft.NET.Test.Sdk": "17.12.0",
+    "dotnet-stryker": "4.8.1",
+    "ilspycmd": "9.0.0.7889"
+  },
+  "nuget_lock_files": [
+    "tests/OptiStruct.AutoVerify.Tests/packages.lock.json",
+    "tests/OptiStruct.AutoVerify.GuiTests/packages.lock.json"
+  ],
+  "csi_binaries": {
+    "ETABSv1.dll": {
+      "default_path": "C:\\Program Files\\Computers and Structures\\ETABS 24\\ETABSv1.dll",
+      "file_version": "2.17.0.0",
+      "sha256": "9f1becb512fa2ce9e2333abc50a9ebf2b316d2f49372fe3a4ff33e4ee23d631a"
+    },
+    "SAFEv1.dll": {
+      "default_path": "C:\\Program Files\\Computers and Structures\\SAFE 22\\SAFEv1.dll",
+      "file_version": "2.10.0.0",
+      "sha256": "8204927b971632ee292d4255a770109e7cfcb1a713d40047fd9f171089b09ec9"
+    }
+  }
+}

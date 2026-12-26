@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup Condition="'$(OptiStructStrictAnalyzers)' == 'true' or '$(OptiStructEnableSonar)' == 'true'">
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Control 2 (Reproducible Environment): deterministic NuGet lock files on AutoVerify targets. -->
+  <PropertyGroup Condition="'$(OptiStructEnableSonar)' == 'true'">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="Exists('$(MSBuildProjectDirectory)\packages.lock.json') and '$(OptiStructUpdateLockFiles)' != 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+</Project>

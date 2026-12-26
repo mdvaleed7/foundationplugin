@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!-- Roslyn / .NET 8 SDK Analyzers (MIT) -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- SonarAnalyzer.CSharp pinned to 9.32.0.97167 (LGPL-3.0, build-time analyzer only, PrivateAssets=all).
+       ItemGroup conditions evaluate after project PropertyGroups. -->
+  <ItemGroup Condition="'$(OptiStructStrictAnalyzers)' == 'true' or '$(OptiStructEnableSonar)' == 'true'">
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="9.32.0.97167" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+</Project>

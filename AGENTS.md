@@ -30,5 +30,7 @@ dotnet test FoundationDesigner.Tests/FoundationDesigner.Tests.csproj -c Release 
 ```
 - **Gate:** `0 warnings`, `0 errors`, `100% tests passing`. Never claim live ETABS reaction import or interactive WPF visual sign-off unless actually executed.
 
-## 5. Git & Change Management
-- Default branch: `codex/engineering-baseline`. Work on feature branches, keep scaffold junk (`Class1.cs`, `UnitTest1.cs`) out of the repository, and update `VALIDATION.md` & `VERIFICATION_MATRIX.md` with every engineering change.
+## 5. Git, OptiStruct-AutoVerify & Release Governance
+- Follow [`AutoVerify/program.md`](AutoVerify/program.md) and [`AutoVerify/RELEASE_QUALIFICATION_GATE.md`](AutoVerify/RELEASE_QUALIFICATION_GATE.md) for all autonomous experiments (Trust Rules 1–6 & Additional Non-Negotiable Trust Controls 1–9).
+- Edit ONLY paths declared in `AutoVerify/experiment.json` (`allowed_paths`); never edit protected tests, benchmarks, `test_inventory.json`, `packages.lock.json`, analyzer configs, `AutoVerify/verify.ps1`, `.github/*`, or merge directly to `main`.
+- Authoritative verdicts are produced exclusively by the out-of-workspace Trusted Evaluator (`OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1`) and stamped `CANDIDATE_ONLY_NOT_QUALIFIED_FOR_PRODUCTION_RELEASE`. Unapproved (`DRAFT`) benchmarks or unrun checks ALWAYS report `BLOCKED`, never `PASS`.

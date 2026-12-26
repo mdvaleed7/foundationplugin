@@ -1,0 +1,86 @@
+name: OptiStruct-AutoVerify Gates (Foundation Designer — Isolated G1-G5, Restricted Self-Hosted G6-G7)
+
+on:
+  push:
+    branches: ["main", "autoverify/*", "codex/*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      run_desktop_csi:
+        description: "Run G6 FlaUI WPF and G7 CSI gates on restricted self-hosted Windows runner"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  autoverify-offline-gates:
+    name: "G1-G5 Isolated Offline (Protected Hashes, Locked NuGet, Roslyn+Sonar, Test Inventory, Benchmarks, Stryker)"
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - run: dotnet tool restore
+
+      - name: Run Trusted Evaluator outside workspace from trusted base commit
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $baseRef = if ($env:GITHUB_BASE_REF) { "origin/$($env:GITHUB_BASE_REF)" } else { "autoverify-trusted-base" }
+          $baseSha = (git rev-parse --verify $baseRef).Trim()
+          $evalDir = Join-Path $env:RUNNER_TEMP 'optistruct-trusted-evaluator-fd'
+          $evDir = Join-Path $env:RUNNER_TEMP 'optistruct-evidence-fd'
+          New-Item -ItemType Directory -Path $evalDir, $evDir -Force | Out-Null
+          $verifyOut = Join-Path $evalDir 'verify.ps1'
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = 'git'; $psi.Arguments = "show ${baseSha}:AutoVerify/verify.ps1"; $psi.WorkingDirectory = $env:GITHUB_WORKSPACE
+          $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $ms = New-Object System.IO.MemoryStream
+          $p.StandardOutput.BaseStream.CopyTo($ms); $p.WaitForExit()
+          if ($p.ExitCode -ne 0) { throw "FAIL-CLOSED: Could not extract verify.ps1" }
+          [System.IO.File]::WriteAllBytes($verifyOut, $ms.ToArray()); $ms.Dispose(); attrib +R "$verifyOut"
+
+          $bytes = [System.IO.File]::ReadAllBytes($verifyOut)
+          $start = if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { 3 } else { 0 }
+          $ms2 = New-Object System.IO.MemoryStream
+          for ($i = $start; $i -lt $bytes.Length; $i++) { if ($bytes[$i] -eq 0x0D -and ($i+1) -lt $bytes.Length -and $bytes[$i+1] -eq 0x0A) { continue }; $ms2.WriteByte($bytes[$i]) }
+          $sha = [System.Security.Cryptography.SHA256]::Create()
+          $expectedSha = ([BitConverter]::ToString($sha.ComputeHash($ms2.ToArray())) -replace '-', '').ToUpperInvariant()
+          $sha.Dispose(); $ms2.Dispose()
+
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$verifyOut" `
+            -Mode verify -ChangeScope engine -CiOfflineOnly -TrustedBase $baseSha `
+            -RepoRootOverride $env:GITHUB_WORKSPACE -EvidenceRoot $evDir -ExpectedEvaluatorSha256 $expectedSha -IsolatedExecution
+          exit $LASTEXITCODE
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autoverify-foundation-evidence
+          path: ${{ runner.temp }}/optistruct-evidence-fd/
+
+  autoverify-desktop-and-csi:
+    name: "G6 WPF FlaUI + G7 CSI (Restricted Self-Hosted Runner)"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_desktop_csi == true && github.event.pull_request == null }}
+    environment: licensed-csi-runner
+    runs-on: [self-hosted, windows, etabs24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1' -TargetRepo $env:GITHUB_WORKSPACE -Mode verify -ChangeScope all
+          exit $LASTEXITCODE

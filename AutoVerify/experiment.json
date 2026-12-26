@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "fd-vertical-slice-01-baseline",
+  "branch": "autoverify/vertical-slice-01",
+  "change_scope": "all",
+  "hypothesis": "Establish verified OptiStruct-AutoVerify baseline for Foundation Designer (BearingPressureCalculator, IS456Design, MainWindow WPF-UI, FoundationDesigner.ETABS24) across G1-G7.",
+  "metric_name": "stryker_mutation_score_pct",
+  "metric_unit": "percent",
+  "noise_margin": 0.5,
+  "allowed_paths": [
+    "FoundationDesigner.Core/Calculations/BearingPressureCalculator.cs",
+    "FoundationDesigner.Core/Calculations/IS456Design.cs",
+    "FoundationDesigner.UI/MainWindow.xaml",
+    "FoundationDesigner.ETABS24/BoundEtabs24ReactionReader.cs"
+  ],
+  "budget": {
+    "max_experiments": 10,
+    "max_hours": 2.0,
+    "max_consecutive_rejections": 5
+  },
+  "thresholds": {
+    "min_line_coverage_pct": 80.0,
+    "min_branch_coverage_pct": 70.0,
+    "min_mutation_score_pct": 65.0
+  }
+}

@@ -1,0 +1,11 @@
+root = true
+
+[*.cs]
+dotnet_analyzer_diagnostic.category-Security.severity = warning
+dotnet_analyzer_diagnostic.category-Reliability.severity = warning
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1822.severity = suggestion
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.S1118.severity = suggestion
+dotnet_diagnostic.S3267.severity = suggestion

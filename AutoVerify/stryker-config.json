@@ -1,0 +1,23 @@
+{
+  "stryker-config": {
+    "project": "FoundationDesigner.Core.csproj",
+    "test-projects": [
+      "OptiStruct.AutoVerify.Tests.csproj"
+    ],
+    "test-case-filter": "Gate=G3",
+    "mutation-level": "Standard",
+    "ignore-mutations": [
+      "string"
+    ],
+    "reporters": [
+      "json",
+      "cleartext"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 65,
+      "break": 0
+    },
+    "concurrency": 8
+  }
+}

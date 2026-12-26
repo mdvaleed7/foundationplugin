@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "recorded_utc": "2026-12-26T07:08:04Z",
+  "policy": "Control 6: Never trade engineering accuracy for speed.",
+  "engine_microbenchmark": {
+    "iterations": 2000,
+    "baseline_ms": 0.76,
+    "max_allowed_ms": 200.0,
+    "baseline_managed_delta_mb": 0.351,
+    "max_allowed_managed_delta_mb": 20.0,
+    "baseline_working_set_mb": 66.84,
+    "max_allowed_working_set_mb": 256.0,
+    "baseline_max_gauss_residual": 0.0,
+    "max_allowed_gauss_residual": 1e-8
+  },
+  "gui_responsiveness": {
+    "baseline_max_click_latency_ms": 131.62,
+    "max_allowed_click_latency_ms": 3000.0
+  }
+}

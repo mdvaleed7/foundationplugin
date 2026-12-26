@@ -34,10 +34,10 @@
         <!-- Action Toolbar + Live Status Badge + Dark/Light Switch -->
         <DockPanel Grid.Row="1" Margin="14,6,14,8" LastChildFill="False">
             <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                <ui:Button Content="Run Full Check" Appearance="Primary" Icon="{ui:SymbolIcon Play24}" Command="{Binding RunFullCheckCommand}" Margin="0,0,8,0"/>
-                <ui:Button Content="Auto-Size (SBC)" Appearance="Secondary" Icon="{ui:SymbolIcon ResizeLarge24}" Command="{Binding AutoSizeFootingCommand}" Margin="0,0,8,0"/>
-                <ui:Button Content="Optimize Cost" Appearance="Success" Icon="{ui:SymbolIcon Calculator24}" Command="{Binding OptimizeFootingCommand}" Margin="0,0,8,0"/>
-                <ui:Button Content="Load Demo Reactions" Appearance="Secondary" Icon="{ui:SymbolIcon Database24}" Command="{Binding LoadDemoReactionsCommand}" Margin="0,0,14,0"/>
+                <ui:Button x:Name="BtnRunFullCheck" AutomationProperties.AutomationId="BtnRunFullCheck" Content="Run Full Check" Appearance="Primary" Icon="{ui:SymbolIcon Play24}" Command="{Binding RunFullCheckCommand}" Margin="0,0,8,0"/>
+                <ui:Button x:Name="BtnAutoSize" AutomationProperties.AutomationId="BtnAutoSize" Content="Auto-Size (SBC)" Appearance="Secondary" Icon="{ui:SymbolIcon ResizeLarge24}" Command="{Binding AutoSizeFootingCommand}" Margin="0,0,8,0"/>
+                <ui:Button x:Name="BtnOptimize" AutomationProperties.AutomationId="BtnOptimize" Content="Optimize Cost" Appearance="Success" Icon="{ui:SymbolIcon Calculator24}" Command="{Binding OptimizeFootingCommand}" Margin="0,0,8,0"/>
+                <ui:Button x:Name="BtnLoadDemo" AutomationProperties.AutomationId="BtnLoadDemo" Content="Load Demo Reactions" Appearance="Secondary" Icon="{ui:SymbolIcon Database24}" Command="{Binding LoadDemoReactionsCommand}" Margin="0,0,14,0"/>
                 <ui:Button Content="Export DXF Plan" Appearance="Secondary" Icon="{ui:SymbolIcon ArrowExport24}" Click="OnExportDxfClick" Margin="0,0,8,0"/>
                 <ui:Button Content="Export PDF Report" Appearance="Secondary" Icon="{ui:SymbolIcon DocumentPdf24}" Click="OnExportPdfClick"/>
             </WrapPanel>
@@ -46,8 +46,8 @@
                 <ui:Card Padding="10,5" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <ui:TextBlock Text="STATUS: " Appearance="Secondary" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ui:TextBlock Text="{Binding OverallStatusText}" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                        <ui:TextBlock Text="{Binding GoverningSummaryText}" Appearance="Secondary" VerticalAlignment="Center"/>
+                        <ui:TextBlock x:Name="TxtOverallStatus" AutomationProperties.AutomationId="TxtOverallStatus" Text="{Binding OverallStatusText}" FontWeight="Bold" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <ui:TextBlock x:Name="TxtGoverningSummary" AutomationProperties.AutomationId="TxtGoverningSummary" Text="{Binding GoverningSummaryText}" Appearance="Secondary" VerticalAlignment="Center"/>
                     </StackPanel>
                 </ui:Card>
                 <ui:ToggleSwitch x:Name="ThemeToggle" IsChecked="True" OnContent="Dark" OffContent="Light" Checked="OnThemeToggleChanged" Unchecked="OnThemeToggleChanged"/>
@@ -147,7 +147,7 @@
                             <ui:TextBlock Grid.Row="2" Grid.Column="3" Text="Steel Rate (/kg)" VerticalAlignment="Center"/>
                             <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding SteelUnitCost, StringFormat=F0}" Margin="0,3"/>
 
-                            <CheckBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,4"
+                            <CheckBox x:Name="ChkGrossSbcConfirmed" AutomationProperties.AutomationId="ChkGrossSbcConfirmed" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,4"
                                 Content="I confirm this allowable SBC is gross (net is unsupported)"
                                 IsChecked="{Binding IsGrossBearingCapacityConfirmed}"/>
                             <ui:TextBlock Grid.Row="3" Grid.Column="0" Text="Winkler ks (kN/m³)" VerticalAlignment="Center"/>
