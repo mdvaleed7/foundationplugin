@@ -225,7 +225,7 @@ function Get-ProtectedFileList {
     foreach ($p in $ProtectedGlobs) {
         if (Test-Path -LiteralPath (Join-Path $RepoRoot $p)) { $list.Add((Normalize-RelPath $p)) }
     }
-    foreach ($dir in @('tests', 'FoundationDesigner.Tests')) {
+    foreach ($dir in @('tests', 'FoundationDesigner.Tests', 'src/OptiStruct.AutoVerify.LiveCsiRunner')) {
         $fullDir = Join-Path $RepoRoot $dir
         if (Test-Path -LiteralPath $fullDir) {
             Get-ChildItem -LiteralPath $fullDir -Recurse -File | Where-Object { $_.FullName -notmatch '\\bin\\|\\obj\\' } | ForEach-Object {
@@ -416,7 +416,10 @@ try {
         if (-not $CiOfflineOnly) {
             $buildTargets += 'FoundationDesigner.UI\FoundationDesigner.UI.csproj'
             $buildTargets += 'tests\OptiStruct.AutoVerify.GuiTests\OptiStruct.AutoVerify.GuiTests.csproj'
-            if ($hasEtabsDll) { $buildTargets += 'FoundationDesigner.ETABS24\FoundationDesigner.ETABS24.csproj' }
+            if ($hasEtabsDll) {
+                $buildTargets += 'FoundationDesigner.ETABS24\FoundationDesigner.ETABS24.csproj'
+                $buildTargets += 'src\OptiStruct.AutoVerify.LiveCsiRunner\OptiStruct.AutoVerify.LiveCsiRunner.csproj'
+            }
         }
         $g2Failed = $false; $g2Exit = 0; $totalWarn = 0
         $g2Notes = New-Object System.Collections.Generic.List[string]
@@ -665,11 +668,59 @@ try {
         Print-Gate 'G6'
     }
 
-    # G7: Live CSI ETABS 24 / SAFE 22 Gate (honest BLOCKED when unrun; FoundationDesigner.ETABS24 verified at compile time in G2)
+    # G7: Live CSI ETABS 24 Verification via Production BoundEtabs24ReactionReader + ReadOnlyReactionImporter (Controls 5 & 6)
     $csiReq = ($ChangeScope -eq 'csi' -or $ChangeScope -eq 'all' -or ($allTouched | Where-Object { $_ -like 'FoundationDesigner.ETABS24/*' }).Count -gt 0)
-    if (-not $csiReq) { $gates.G7 = New-GateResult 'NOT APPLICABLE' "Not applicable to scope '$ChangeScope'" '' $null 0.0; Print-Gate 'G7' }
-    else {
-        $gates.G7 = New-GateResult 'BLOCKED' 'Live FoundationDesigner.ETABS24/SAFE22 runner not yet executed on disposable model copy (Trust Rule #4: unrun => BLOCKED, never PASS)' '' $null 0.0
+    if (-not $csiReq) {
+        $gates.G7 = New-GateResult 'NOT APPLICABLE' "Not applicable to scope '$ChangeScope'" '' $null 0.0
+        Print-Gate 'G7'
+    } elseif (-not $canContinue) {
+        $gates.G7 = New-GateResult 'BLOCKED' 'Blocked by earlier gate failure' '' $null 0.0
+        Print-Gate 'G7'
+    } elseif ($CiOfflineOnly -or $EtabsPid -le 0) {
+        $gates.G7 = New-GateResult 'BLOCKED' 'No licensed live ETABS 24 disposable-copy PID supplied (use -EtabsPid <disposable_copy_pid>)' '' $null 0.0
+        Print-Gate 'G7'
+    } else {
+        $swG7 = [System.Diagnostics.Stopwatch]::StartNew()
+        $runnerExe = Join-Path $RepoRoot 'src\OptiStruct.AutoVerify.LiveCsiRunner\bin\Release\net8.0-windows\OptiStruct.AutoVerify.LiveCsiRunner.exe'
+        $proc = Get-Process -Id $EtabsPid -ErrorAction SilentlyContinue
+        if ($null -eq $proc -or $proc.ProcessName -ne 'ETABS') {
+            $swG7.Stop()
+            $gates.G7 = New-GateResult 'BLOCKED' "ETABS PID $EtabsPid not running" '' $null ([Math]::Round($swG7.Elapsed.TotalSeconds,2))
+        } elseif ($proc.MainWindowTitle -notmatch 'copy|disposable|benchmark|qa|test') {
+            $swG7.Stop()
+            $gates.G7 = New-GateResult 'BLOCKED' "Trust Rule #6 / Control 5 refusal: PID $EtabsPid window '$($proc.MainWindowTitle)' is not a disposable/copy model" "guard-etabs-window(PID=$EtabsPid)" 3 ([Math]::Round($swG7.Elapsed.TotalSeconds,2))
+        } else {
+            $g7Log = Join-Path $logDir 'g7-live-etabs24.log'
+            $g7TelPath = Join-Path $logDir 'g7-csi-telemetry.json'
+            $r7 = Invoke-LoggedScrubbed $g7Log $runnerExe @('--etabs-pid', "$EtabsPid") @{ OPTISTRUCT_CSI_TELEMETRY_OUT = $g7TelPath }
+            $swG7.Stop()
+            $g7Arts = New-Object System.Collections.Generic.List[string]; $g7Arts.Add($g7Log)
+            $g7Meas = [ordered]@{}
+            $g7Errs = New-Object System.Collections.Generic.List[string]
+            if (Test-Path -LiteralPath $g7TelPath) {
+                $g7Arts.Add($g7TelPath)
+                $ct = Get-Content -LiteralPath $g7TelPath -Raw | ConvertFrom-Json
+                foreach ($p in $ct.PSObject.Properties) { $g7Meas[$p.Name] = $p.Value }
+                if (-not [bool]$ct.before_after_fingerprint_equal) { $g7Errs.Add('Model state drifted during read-only G7 run') }
+                if (-not [bool]$ct.sta_thread_verified) { $g7Errs.Add('COM STA thread affinity not verified') }
+                if ([double]$ct.extraction_ms -gt [double]$perfBase.csi_live_etabs24.max_allowed_extraction_ms) {
+                    $g7Errs.Add("Extraction latency $($ct.extraction_ms) ms > ceiling $($perfBase.csi_live_etabs24.max_allowed_extraction_ms) ms")
+                }
+                if ([double]$ct.fz_diff_kn -gt [double]$perfBase.csi_live_etabs24.max_allowed_fz_diff_kn) {
+                    $g7Errs.Add("Equilibrium residual $($ct.fz_diff_kn) kN > $($perfBase.csi_live_etabs24.max_allowed_fz_diff_kn) kN")
+                }
+            }
+            if ($r7.ExitCode -eq 3) {
+                $gates.G7 = New-GateResult 'BLOCKED' "C# Copy Guard refused non-copy model on PID $EtabsPid" $r7.Command 3 ([Math]::Round($swG7.Elapsed.TotalSeconds,2)) $null $g7Meas $g7Arts
+            } elseif ($r7.ExitCode -eq 0 -and $g7Errs.Count -eq 0 -and $r7.Output -match 'OK ProductionAdapterEquilibrium' -and $r7.Output -match 'OK ZeroCollateralMutation') {
+                $eqLine = ($r7.Output -split "`r?`n" | Where-Object { $_ -match 'OK ProductionAdapterEquilibrium' } | Select-Object -First 1).Trim()
+                $gates.G7 = New-GateResult 'PASS' "ETABS 24 PID $EtabsPid (STA=True, Before==After, $($g7Meas['extraction_ms'])ms, Core max_q=$($g7Meas['max_core_bearing_kpa'])kPa): $eqLine" $r7.Command 0 ([Math]::Round($swG7.Elapsed.TotalSeconds,2)) $null $g7Meas $g7Arts
+            } else {
+                $ed = if ($g7Errs.Count -gt 0) { $g7Errs -join '; ' } else { ($r7.Output -split "`r?`n" | Where-Object { $_ -match 'FAIL' } | Select-Object -First 1) }
+                $gates.G7 = New-GateResult 'FAIL' "Live ETABS 24 G7 failed: $ed" $r7.Command 1 ([Math]::Round($swG7.Elapsed.TotalSeconds,2)) $null $g7Meas $g7Arts
+                $rootCause = "G7: $ed"
+            }
+        }
         Print-Gate 'G7'
     }
 

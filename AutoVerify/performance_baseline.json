@@ -16,5 +16,10 @@
   "gui_responsiveness": {
     "baseline_max_click_latency_ms": 131.62,
     "max_allowed_click_latency_ms": 3000.0
+  },
+  "csi_live_etabs24": {
+    "reference_model": "building-02.mcp-copy.EDB",
+    "max_allowed_extraction_ms": 2000.0,
+    "max_allowed_fz_diff_kn": 0.05
   }
 }

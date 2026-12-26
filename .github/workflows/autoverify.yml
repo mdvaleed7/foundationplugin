@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      etabs_copy_pid:
+        description: "Running ETABS 24 disposable copy PID on the self-hosted runner (0 = BLOCKED)"
+        required: false
+        default: "0"
+        type: string
 
 permissions:
   contents: read
@@ -82,5 +87,6 @@ jobs:
           persist-credentials: false
       - shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1' -TargetRepo $env:GITHUB_WORKSPACE -Mode verify -ChangeScope all
+          $pidVal = [int]"${{ inputs.etabs_copy_pid }}"
+          powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\OptiStruct-TrustedEvaluator-Foundation\run-trusted-evaluator.ps1' -TargetRepo $env:GITHUB_WORKSPACE -Mode verify -ChangeScope all -EtabsPid $pidVal
           exit $LASTEXITCODE

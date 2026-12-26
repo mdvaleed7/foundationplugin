@@ -17,6 +17,7 @@
 /.editorconfig                             @mdvaleed7
 /.config/dotnet-tools.json                 @mdvaleed7
 /tests/                                    @mdvaleed7
+/src/OptiStruct.AutoVerify.LiveCsiRunner/  @mdvaleed7
 /FoundationDesigner.Tests/                 @mdvaleed7
 /.github/                                  @mdvaleed7
 /AGENTS.md                                 @mdvaleed7

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OptiStructEnableSonar>true</OptiStructEnableSonar>
+    <EtabsApiPath Condition="'$(EtabsApiPath)' == ''">C:\Program Files\Computers and Structures\ETABS 24\ETABSv1.dll</EtabsApiPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\FoundationDesigner.Core\FoundationDesigner.Core.csproj" />
+    <ProjectReference Include="..\..\FoundationDesigner.ETABS\FoundationDesigner.ETABS.csproj" />
+    <ProjectReference Include="..\..\FoundationDesigner.ETABS24\FoundationDesigner.ETABS24.csproj" />
+    <Reference Include="ETABSv1" HintPath="$(EtabsApiPath)" Private="true" />
+  </ItemGroup>
+
+  <Target Name="RequireVendorApi" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(EtabsApiPath)')">
+    <Error Text="OptiStruct.AutoVerify.LiveCsiRunner requires ETABS 24 ETABSv1.dll. Set EtabsApiPath." />
+  </Target>
+</Project>

@@ -22,7 +22,8 @@
   },
   "nuget_lock_files": [
     "tests/OptiStruct.AutoVerify.Tests/packages.lock.json",
-    "tests/OptiStruct.AutoVerify.GuiTests/packages.lock.json"
+    "tests/OptiStruct.AutoVerify.GuiTests/packages.lock.json",
+    "src/OptiStruct.AutoVerify.LiveCsiRunner/packages.lock.json"
   ],
   "csi_binaries": {
     "ETABSv1.dll": {
