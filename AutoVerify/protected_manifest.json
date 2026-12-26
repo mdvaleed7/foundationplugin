@@ -1,7 +1,7 @@
 ﻿{
     "schema_version":  "2.0",
     "evaluator_version":  "2.0.0-foundation",
-    "generated_utc":  "2026-12-26T07:19:20.8640466Z",
+    "generated_utc":  "2026-12-26T07:22:00.7737490Z",
     "trusted_base_tag":  "autoverify-trusted-base",
     "baseline_g3_test_count":  12,
     "baseline_g6_test_count":  1,
@@ -27,7 +27,7 @@
                             "AutoVerify/stryker-config.json":  "8A83D8507CFFC047B8664C366DE5BEA5D6AE4C09732B390753A622E1CDCF7105",
                             "AutoVerify/test_inventory.json":  "8E27892BE3670B2DEE11D89AAB78397DCA1032D7BAA320AAA1FC038EC180A5AA",
                             "AutoVerify/verify.ps1":  "EFA74E57D3D3C66722ED7E8DA56E2DD86C877CDB839B4B959F844C55DFF348F8",
-                            "AutoVerify/warning_baseline.json":  "65839E676189633FCB2F3120910A51EA6173A421188B9394CD3D47E7B4323388",
+                            "AutoVerify/warning_baseline.json":  "F0250BF2D35A161FDB03EA67E5E5224E699F58DD7D28F8C91FCDBB5D5C1337CF",
                             "CLAUDE.md":  "141C16D18E922A74BDEAC9575678EE3C1CE968D5B14A2671E02C75D57C6446F1",
                             "Directory.Build.props":  "AEC4D5E22DB836D2ACEE7DB28DF98A6F84B4CD35794BE0FFB42AB19809675B19",
                             "Directory.Build.targets":  "6DE026368D33E120ABD94FA7698FAA4B5E155BED62F2171A5DD79F6C00B0456E",
